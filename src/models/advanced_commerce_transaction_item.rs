@@ -3,8 +3,11 @@ use serde::{Deserialize, Serialize};
 use serde_with::formats::Flexible;
 use serde_with::TimestampMilliSeconds;
 
+use crate::models::advanced_commerce_bundle_item::AdvancedCommerceBundleItem;
 use crate::models::advanced_commerce_offer::AdvancedCommerceOffer;
+use crate::models::advanced_commerce_partner::AdvancedCommercePartner;
 use crate::models::advanced_commerce_refund::AdvancedCommerceRefund;
+use crate::models::advanced_commerce_seat_price_tier::AdvancedCommerceSeatPriceTier;
 
 #[serde_with::serde_as]
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, Hash)]
@@ -16,6 +19,11 @@ pub struct AdvancedCommerceTransactionItem {
     /// [SKU](https://developer.apple.com/documentation/advancedcommerceapi/sku)
     #[serde(rename = "SKU")]
     pub sku: Option<String>,
+
+    /// The individual item in a bundle subscription.
+    ///
+    /// [advancedCommerceBundleItem](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercebundleitem)
+    pub bundle_item: Option<AdvancedCommerceBundleItem>,
 
     /// The new description for the item.
     ///
@@ -32,6 +40,11 @@ pub struct AdvancedCommerceTransactionItem {
     /// [AdvancedCommerceOffer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
     pub offer: Option<AdvancedCommerceOffer>,
 
+    /// The partners or creators for the item.
+    ///
+    /// [advancedCommercePartners](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercepartners)
+    pub partners: Option<Vec<AdvancedCommercePartner>>,
+
     /// The price in milliunits.
     ///
     /// [Price](https://developer.apple.com/documentation/advancedcommerceapi/price)
@@ -41,4 +54,11 @@ pub struct AdvancedCommerceTransactionItem {
 
     #[serde_as(as = "Option<TimestampMilliSeconds<String, Flexible>>")]
     pub revocation_date: Option<DateTime<Utc>>,
+
+    /// The seat price tiers for a multiseat subscription item, ordered from the most expensive tier to the least expensive.
+    ///
+    /// Multiseat purchases with the Advanced Commerce API are only available in the sandbox environment.
+    ///
+    /// [advancedCommerceSeatPriceTiers](https://developer.apple.com/documentation/appstoreserverapi/advancedcommerceseatpricetiers)
+    pub seat_price_tiers: Option<Vec<AdvancedCommerceSeatPriceTier>>,
 }

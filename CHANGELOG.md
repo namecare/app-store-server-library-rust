@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Supported API versions
 
-- App Store Server API updated to 1.24.
+- App Store Server API updated to 1.25.
 
 ### Added
 
@@ -20,6 +20,9 @@ All notable changes to this project are documented in this file.
 - `multi_seat_info` and `additional_transaction_reason` fields on `JWSTransactionDecodedPayload`; `multi_seat_info` and `renewal_quantity` fields on `JWSRenewalInfoDecodedPayload`.
 - `ApiErrorCode` variants `BundleTransactionIdNotSupported` (4000241), `NoAvailableSeats` (4000251), `TransactionNotDevManagedGroup` (4000273), `SubscriptionNotActive` (4030039), `AppTransactionIdNotFound` (4040023) and `SeatClaimIdNotFound` (4040025).
 - `OfferType::RetentionOffer` (5).
+- Models `AdvancedCommerceBundleItem`, `AdvancedCommerceSeatPriceTier` and `AdvancedCommercePartner`.
+- `bundle_item`, `partners` and `seat_price_tiers` fields on `AdvancedCommerceTransactionItem`; `bundle_item`, `partners` and `seat_renewal_price_tiers` fields on `AdvancedCommerceRenewalItem`.
+- `revoked_seat_quantity` field on `AdvancedCommerceRefund`.
 
 ### Changed
 
