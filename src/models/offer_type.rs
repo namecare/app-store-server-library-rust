@@ -10,6 +10,7 @@ pub enum OfferType {
     PromotionalOffer,
     OfferCode,
     WinBackOffer,
+    RetentionOffer,
 
     /// A value the App Store sent that this version of the
     /// library does not support, preserved as received.
@@ -23,6 +24,7 @@ impl From<i64> for OfferType {
             2 => OfferType::PromotionalOffer,
             3 => OfferType::OfferCode,
             4 => OfferType::WinBackOffer,
+            5 => OfferType::RetentionOffer,
             other => OfferType::NotSupported(other),
         }
     }
@@ -35,6 +37,7 @@ impl From<OfferType> for i64 {
             OfferType::PromotionalOffer => 2,
             OfferType::OfferCode => 3,
             OfferType::WinBackOffer => 4,
+            OfferType::RetentionOffer => 5,
             OfferType::NotSupported(other) => other,
         }
     }

@@ -50,7 +50,7 @@ Check [crates.io](https://crates.io/crates/app-store-server-library) for the lat
 
 | API | Version |
 |-----|---------|
-| App Store Server API | 1.23 |
+| App Store Server API | 1.24 |
 | Retention Messaging API | 1.5 |
 | Advanced Commerce API | 1.2 |
 
