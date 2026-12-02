@@ -68,6 +68,13 @@ fn known_integer_value_still_decodes_into_its_variant() {
 }
 
 #[test]
+fn retention_offer_type_round_trips() {
+    let parsed: OfferType = serde_json::from_str("5").expect("must decode");
+    assert_eq!(parsed, OfferType::RetentionOffer);
+    assert_eq!(serde_json::to_string(&parsed).expect("must serialize"), "5");
+}
+
+#[test]
 fn unknown_integer_value_round_trips_unchanged() {
     let parsed: OfferType = serde_json::from_str("42").expect("must decode leniently");
     assert_eq!(parsed, OfferType::NotSupported(42));
