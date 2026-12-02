@@ -32,8 +32,21 @@
     "items": [
       {
         "SKU": "com.example.sku.premium",
+        "bundleItem": {
+          "SKU": "com.example.sku.bundle.item",
+          "description": "Bundle item",
+          "displayName": "Bundle Item",
+          "price": 4990,
+          "taxCode": "TAX_CODE_2"
+        },
         "description": "Premium feature",
         "displayName": "Premium Feature",
+        "partners": [
+          {
+            "id": "partner-1",
+            "name": "Partner One"
+          }
+        ],
         "price": 9990,
         "priceIncreaseInfo": {
           "dependentSKUs": [
@@ -42,7 +55,16 @@
           ],
           "price": 12990,
           "status": "PENDING"
-        }
+        },
+        "seatRenewalPriceTiers": [
+          {
+            "maximumSeatQuantity": 5,
+            "price": 9990
+          },
+          {
+            "price": 7990
+          }
+        ]
       }
     ],
     "period": "P1M",

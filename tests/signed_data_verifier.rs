@@ -2,10 +2,13 @@ use std::fs;
 
 use app_store_server_library::crypto::{jws, CryptoProvider};
 use app_store_server_library::models::additional_transaction_reason::AdditionalTransactionReason;
+use app_store_server_library::models::advanced_commerce_bundle_item::AdvancedCommerceBundleItem;
+use app_store_server_library::models::advanced_commerce_partner::AdvancedCommercePartner;
 use app_store_server_library::models::advanced_commerce_period::AdvancedCommercePeriod;
 use app_store_server_library::models::advanced_commerce_price_increase_info_status::AdvancedCommercePriceIncreaseInfoStatus;
 use app_store_server_library::models::advanced_commerce_refund_reason::AdvancedCommerceRefundReason;
 use app_store_server_library::models::advanced_commerce_refund_type::AdvancedCommerceRefundType;
+use app_store_server_library::models::advanced_commerce_seat_price_tier::AdvancedCommerceSeatPriceTier;
 use app_store_server_library::models::app_data::AppData;
 use app_store_server_library::models::app_store_environment::Environment;
 use app_store_server_library::models::auto_renew_status::AutoRenewStatus;
@@ -720,6 +723,37 @@ fn test_decoded_payloads_transaction_decoding() {
                 Some(AdvancedCommerceRefundType::Prorated),
                 refund.refund_type
             );
+            assert_eq!(Some(2), refund.revoked_seat_quantity);
+            assert_eq!(
+                Some(AdvancedCommerceBundleItem {
+                    sku: Some("com.example.sku.bundle.item".to_string()),
+                    description: Some("Bundle item".to_string()),
+                    display_name: Some("Bundle Item".to_string()),
+                    price: Some(4990),
+                    tax_code: Some("TAX_CODE_2".to_string()),
+                }),
+                item.bundle_item
+            );
+            assert_eq!(
+                Some(vec![AdvancedCommercePartner {
+                    id: Some("partner-1".to_string()),
+                    name: Some("Partner One".to_string()),
+                }]),
+                item.partners
+            );
+            assert_eq!(
+                Some(vec![
+                    AdvancedCommerceSeatPriceTier {
+                        maximum_seat_quantity: Some(5),
+                        price: Some(9990),
+                    },
+                    AdvancedCommerceSeatPriceTier {
+                        maximum_seat_quantity: None,
+                        price: Some(7990),
+                    },
+                ]),
+                item.seat_price_tiers
+            );
 
             assert_eq!(
                 BillingPlanType::Monthly,
@@ -1014,6 +1048,36 @@ fn test_decoded_payloads_renewal_info_decoding() {
                     .status
                     .clone()
                     .expect("Expect status")
+            );
+            assert_eq!(
+                Some(AdvancedCommerceBundleItem {
+                    sku: Some("com.example.sku.bundle.item".to_string()),
+                    description: Some("Bundle item".to_string()),
+                    display_name: Some("Bundle Item".to_string()),
+                    price: Some(4990),
+                    tax_code: Some("TAX_CODE_2".to_string()),
+                }),
+                item.bundle_item
+            );
+            assert_eq!(
+                Some(vec![AdvancedCommercePartner {
+                    id: Some("partner-1".to_string()),
+                    name: Some("Partner One".to_string()),
+                }]),
+                item.partners
+            );
+            assert_eq!(
+                Some(vec![
+                    AdvancedCommerceSeatPriceTier {
+                        maximum_seat_quantity: Some(5),
+                        price: Some(9990),
+                    },
+                    AdvancedCommerceSeatPriceTier {
+                        maximum_seat_quantity: None,
+                        price: Some(7990),
+                    },
+                ]),
+                item.seat_renewal_price_tiers
             );
 
             let commitment_info = renewal_info

@@ -18,4 +18,10 @@ pub struct AdvancedCommerceRefund {
     pub refund_reason: Option<AdvancedCommerceRefundReason>,
 
     pub refund_type: Option<AdvancedCommerceRefundType>,
+
+    /// The number of seats that the refund revoked from a multiseat subscription.
+    /// Present when a refund revokes some, but not all, of the seats.
+    ///
+    /// [advancedCommerceRevokedSeatQuantity](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercerevokedseatquantity)
+    pub revoked_seat_quantity: Option<i32>,
 }
