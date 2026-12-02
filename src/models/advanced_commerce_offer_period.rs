@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 /// The period of the offer.
 ///
-/// [AdvancedCommerceOffer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
+/// [Offer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
 #[derive(Debug, Clone, Deserialize, Serialize, Hash, PartialEq, Eq)]
 pub enum AdvancedCommerceOfferPeriod {
     #[serde(rename = "P3D")]

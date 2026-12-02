@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::models::advanced_commerce_bundle_item::AdvancedCommerceBundleItem;
-use crate::models::advanced_commerce_offer::AdvancedCommerceOffer;
+use crate::models::advanced_commerce_offer_info::AdvancedCommerceOfferInfo;
 use crate::models::advanced_commerce_partner::AdvancedCommercePartner;
 use crate::models::advanced_commerce_price_increase_info::AdvancedCommercePriceIncreaseInfo;
 use crate::models::advanced_commerce_seat_price_tier::AdvancedCommerceSeatPriceTier;
@@ -21,7 +21,7 @@ pub struct AdvancedCommerceRenewalItem {
 
     pub display_name: Option<String>,
 
-    pub offer: Option<AdvancedCommerceOffer>,
+    pub offer: Option<AdvancedCommerceOfferInfo>,
 
     /// The partners or creators for the item.
     ///

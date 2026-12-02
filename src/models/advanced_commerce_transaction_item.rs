@@ -4,7 +4,7 @@ use serde_with::formats::Flexible;
 use serde_with::TimestampMilliSeconds;
 
 use crate::models::advanced_commerce_bundle_item::AdvancedCommerceBundleItem;
-use crate::models::advanced_commerce_offer::AdvancedCommerceOffer;
+use crate::models::advanced_commerce_offer_info::AdvancedCommerceOfferInfo;
 use crate::models::advanced_commerce_partner::AdvancedCommercePartner;
 use crate::models::advanced_commerce_refund::AdvancedCommerceRefund;
 use crate::models::advanced_commerce_seat_price_tier::AdvancedCommerceSeatPriceTier;
@@ -37,8 +37,8 @@ pub struct AdvancedCommerceTransactionItem {
 
     /// An offer for the item.
     ///
-    /// [AdvancedCommerceOffer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
-    pub offer: Option<AdvancedCommerceOffer>,
+    /// [advancedCommerceOffer](https://developer.apple.com/documentation/appstoreserverapi/advancedcommerceoffer)
+    pub offer: Option<AdvancedCommerceOfferInfo>,
 
     /// The partners or creators for the item.
     ///

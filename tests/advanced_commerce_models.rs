@@ -1,11 +1,18 @@
 mod common;
+use app_store_server_library::models::advanced_commerce_create_bundle_item::AdvancedCommerceCreateBundleItem;
 use app_store_server_library::models::advanced_commerce_descriptors::AdvancedCommerceDescriptors;
 use app_store_server_library::models::advanced_commerce_effective::AdvancedCommerceEffective;
+use app_store_server_library::models::advanced_commerce_in_app_request_version::AdvancedCommerceInAppRequestVersion;
 use app_store_server_library::models::advanced_commerce_offer::AdvancedCommerceOffer;
+use app_store_server_library::models::advanced_commerce_offer_info::AdvancedCommerceOfferInfo;
 use app_store_server_library::models::advanced_commerce_offer_period::AdvancedCommerceOfferPeriod;
 use app_store_server_library::models::advanced_commerce_offer_reason::AdvancedCommerceOfferReason;
+use app_store_server_library::models::advanced_commerce_offer_v1::AdvancedCommerceOfferV1;
 use app_store_server_library::models::advanced_commerce_one_time_charge_create_request::AdvancedCommerceOneTimeChargeCreateRequest;
+use app_store_server_library::models::advanced_commerce_one_time_charge_create_request_v1::AdvancedCommerceOneTimeChargeCreateRequestV1;
 use app_store_server_library::models::advanced_commerce_one_time_charge_item::AdvancedCommerceOneTimeChargeItem;
+use app_store_server_library::models::advanced_commerce_one_time_charge_item_v1::AdvancedCommerceOneTimeChargeItemV1;
+use app_store_server_library::models::advanced_commerce_partner::AdvancedCommercePartner;
 use app_store_server_library::models::advanced_commerce_period::AdvancedCommercePeriod;
 use app_store_server_library::models::advanced_commerce_price_increase_info_status::AdvancedCommercePriceIncreaseInfoStatus;
 use app_store_server_library::models::advanced_commerce_reason::AdvancedCommerceReason;
@@ -15,31 +22,37 @@ use app_store_server_library::models::advanced_commerce_renewal_info::AdvancedCo
 use app_store_server_library::models::advanced_commerce_renewal_item::AdvancedCommerceRenewalItem;
 use app_store_server_library::models::advanced_commerce_request_info::AdvancedCommerceRequestInfo;
 use app_store_server_library::models::advanced_commerce_request_refund_item::AdvancedCommerceRequestRefundItem;
-use app_store_server_library::models::advanced_commerce_request_refund_request::AdvancedCommerceRequestRefundRequest;
+use app_store_server_library::models::advanced_commerce_request_refund_request_v1::AdvancedCommerceRequestRefundRequestV1;
 use app_store_server_library::models::advanced_commerce_request_refund_response::AdvancedCommerceRequestRefundResponse;
+use app_store_server_library::models::advanced_commerce_seat_price_tier::AdvancedCommerceSeatPriceTier;
 use app_store_server_library::models::advanced_commerce_subscription_cancel_request::AdvancedCommerceSubscriptionCancelRequest;
 use app_store_server_library::models::advanced_commerce_subscription_cancel_response::AdvancedCommerceSubscriptionCancelResponse;
 use app_store_server_library::models::advanced_commerce_subscription_change_metadata_descriptors::AdvancedCommerceSubscriptionChangeMetadataDescriptors;
-use app_store_server_library::models::advanced_commerce_subscription_change_metadata_item::AdvancedCommerceSubscriptionChangeMetadataItem;
-use app_store_server_library::models::advanced_commerce_subscription_change_metadata_request::AdvancedCommerceSubscriptionChangeMetadataRequest;
+use app_store_server_library::models::advanced_commerce_subscription_change_metadata_item_v1::AdvancedCommerceSubscriptionChangeMetadataItemV1;
+use app_store_server_library::models::advanced_commerce_subscription_change_metadata_request_v1::AdvancedCommerceSubscriptionChangeMetadataRequestV1;
 use app_store_server_library::models::advanced_commerce_subscription_change_metadata_response::AdvancedCommerceSubscriptionChangeMetadataResponse;
 use app_store_server_library::models::advanced_commerce_subscription_create_item::AdvancedCommerceSubscriptionCreateItem;
+use app_store_server_library::models::advanced_commerce_subscription_create_item_v1::AdvancedCommerceSubscriptionCreateItemV1;
 use app_store_server_library::models::advanced_commerce_subscription_create_request::AdvancedCommerceSubscriptionCreateRequest;
+use app_store_server_library::models::advanced_commerce_subscription_create_request_v1::AdvancedCommerceSubscriptionCreateRequestV1;
 use app_store_server_library::models::advanced_commerce_subscription_migrate_descriptors::AdvancedCommerceSubscriptionMigrateDescriptors;
-use app_store_server_library::models::advanced_commerce_subscription_migrate_item::AdvancedCommerceSubscriptionMigrateItem;
+use app_store_server_library::models::advanced_commerce_subscription_migrate_item_v1::AdvancedCommerceSubscriptionMigrateItemV1;
 use app_store_server_library::models::advanced_commerce_subscription_migrate_renewal_item::AdvancedCommerceSubscriptionMigrateRenewalItem;
-use app_store_server_library::models::advanced_commerce_subscription_migrate_request::AdvancedCommerceSubscriptionMigrateRequest;
+use app_store_server_library::models::advanced_commerce_subscription_migrate_request_v1::AdvancedCommerceSubscriptionMigrateRequestV1;
 use app_store_server_library::models::advanced_commerce_subscription_migrate_response::AdvancedCommerceSubscriptionMigrateResponse;
 use app_store_server_library::models::advanced_commerce_subscription_modify_add_item::AdvancedCommerceSubscriptionModifyAddItem;
 use app_store_server_library::models::advanced_commerce_subscription_modify_change_item::AdvancedCommerceSubscriptionModifyChangeItem;
+use app_store_server_library::models::advanced_commerce_subscription_modify_change_item_v1::AdvancedCommerceSubscriptionModifyChangeItemV1;
 use app_store_server_library::models::advanced_commerce_subscription_modify_descriptors::AdvancedCommerceSubscriptionModifyDescriptors;
 use app_store_server_library::models::advanced_commerce_subscription_modify_in_app_request::AdvancedCommerceSubscriptionModifyInAppRequest;
+use app_store_server_library::models::advanced_commerce_subscription_modify_in_app_request_v1::AdvancedCommerceSubscriptionModifyInAppRequestV1;
 use app_store_server_library::models::advanced_commerce_subscription_modify_period_change::AdvancedCommerceSubscriptionModifyPeriodChange;
 use app_store_server_library::models::advanced_commerce_subscription_modify_remove_item::AdvancedCommerceSubscriptionModifyRemoveItem;
-use app_store_server_library::models::advanced_commerce_subscription_price_change_item::AdvancedCommerceSubscriptionPriceChangeItem;
-use app_store_server_library::models::advanced_commerce_subscription_price_change_request::AdvancedCommerceSubscriptionPriceChangeRequest;
+use app_store_server_library::models::advanced_commerce_subscription_price_change_item_v1::AdvancedCommerceSubscriptionPriceChangeItemV1;
+use app_store_server_library::models::advanced_commerce_subscription_price_change_request_v1::AdvancedCommerceSubscriptionPriceChangeRequestV1;
 use app_store_server_library::models::advanced_commerce_subscription_price_change_response::AdvancedCommerceSubscriptionPriceChangeResponse;
 use app_store_server_library::models::advanced_commerce_subscription_reactivate_in_app_request::AdvancedCommerceSubscriptionReactivateInAppRequest;
+use app_store_server_library::models::advanced_commerce_subscription_reactivate_in_app_request_v1::AdvancedCommerceSubscriptionReactivateInAppRequestV1;
 use app_store_server_library::models::advanced_commerce_subscription_reactivate_item::AdvancedCommerceSubscriptionReactivateItem;
 use app_store_server_library::models::advanced_commerce_subscription_revoke_request::AdvancedCommerceSubscriptionRevokeRequest;
 use app_store_server_library::models::advanced_commerce_subscription_revoke_response::AdvancedCommerceSubscriptionRevokeResponse;
@@ -259,7 +272,7 @@ fn validation_utils_period_count() {
 
 #[test]
 fn validation_utils_items() {
-    let valid_list = vec![AdvancedCommerceOneTimeChargeItem::new(
+    let valid_list = vec![AdvancedCommerceOneTimeChargeItemV1::new(
         "sku1".to_string(),
         "desc".to_string(),
         "name".to_string(),
@@ -267,7 +280,7 @@ fn validation_utils_items() {
     )];
     assert_eq!(validate_items(valid_list.clone()).unwrap(), valid_list);
 
-    let empty_list: Vec<AdvancedCommerceOneTimeChargeItem> = vec![];
+    let empty_list: Vec<AdvancedCommerceOneTimeChargeItemV1> = vec![];
     assert!(validate_items(empty_list).is_err());
 }
 
@@ -286,9 +299,9 @@ fn advanced_commerce_descriptors() {
 }
 
 #[test]
-fn advanced_commerce_one_time_charge_item() {
-    let item: AdvancedCommerceOneTimeChargeItem =
-        serde_json::from_str(&fixture("advancedCommerceOneTimeChargeItem.json")).unwrap();
+fn advanced_commerce_one_time_charge_item_v1() {
+    let item: AdvancedCommerceOneTimeChargeItemV1 =
+        serde_json::from_str(&fixture("advancedCommerceOneTimeChargeItemV1.json")).unwrap();
     assert_eq!(item.description, "description");
     assert_eq!(item.display_name, "display name");
     assert_eq!(item.sku, "sku");
@@ -298,9 +311,9 @@ fn advanced_commerce_one_time_charge_item() {
 }
 
 #[test]
-fn advanced_commerce_subscription_create_item() {
-    let item: AdvancedCommerceSubscriptionCreateItem =
-        serde_json::from_str(&fixture("advancedCommerceSubscriptionCreateItem.json")).unwrap();
+fn advanced_commerce_subscription_create_item_v1() {
+    let item: AdvancedCommerceSubscriptionCreateItemV1 =
+        serde_json::from_str(&fixture("advancedCommerceSubscriptionCreateItemV1.json")).unwrap();
     assert_eq!(item.description, "description");
     assert_eq!(item.display_name, "display name");
     assert_eq!(item.sku, "sku");
@@ -323,8 +336,8 @@ fn advanced_commerce_request_refund_item() {
 }
 
 #[test]
-fn advanced_commerce_offer() {
-    let offer: AdvancedCommerceOffer = serde_json::from_str(&fixture("advancedCommerceOffer.json")).unwrap();
+fn advanced_commerce_offer_v1() {
+    let offer: AdvancedCommerceOfferV1 = serde_json::from_str(&fixture("advancedCommerceOfferV1.json")).unwrap();
     assert_eq!(offer.period, AdvancedCommerceOfferPeriod::P1w);
     assert_eq!(offer.period_count, 3);
     assert_eq!(offer.price, 5000);
@@ -334,9 +347,11 @@ fn advanced_commerce_offer() {
 }
 
 #[test]
-fn advanced_commerce_one_time_charge_create_request() {
-    let request: AdvancedCommerceOneTimeChargeCreateRequest =
-        serde_json::from_str(&fixture("advancedCommerceOneTimeChargeCreateRequest.json")).unwrap();
+fn advanced_commerce_one_time_charge_create_request_v1() {
+    let request: AdvancedCommerceOneTimeChargeCreateRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceOneTimeChargeCreateRequestV1.json",
+    ))
+    .unwrap();
     assert_eq!(request.currency, "USD");
     assert_eq!(request.item.sku, "sku");
     assert_eq!(request.tax_code, "taxCode");
@@ -352,9 +367,9 @@ fn advanced_commerce_one_time_charge_create_request() {
 }
 
 #[test]
-fn advanced_commerce_subscription_create_request() {
-    let request: AdvancedCommerceSubscriptionCreateRequest =
-        serde_json::from_str(&fixture("advancedCommerceSubscriptionCreateRequest.json")).unwrap();
+fn advanced_commerce_subscription_create_request_v1() {
+    let request: AdvancedCommerceSubscriptionCreateRequestV1 =
+        serde_json::from_str(&fixture("advancedCommerceSubscriptionCreateRequestV1.json")).unwrap();
     assert_eq!(request.currency, "USD");
     assert_eq!(request.descriptors.description, "description");
     assert_eq!(request.items.len(), 2);
@@ -372,9 +387,9 @@ fn advanced_commerce_subscription_create_request() {
 }
 
 #[test]
-fn advanced_commerce_request_refund_request() {
-    let request: AdvancedCommerceRequestRefundRequest =
-        serde_json::from_str(&fixture("advancedCommerceRequestRefundRequest.json")).unwrap();
+fn advanced_commerce_request_refund_request_v1() {
+    let request: AdvancedCommerceRequestRefundRequestV1 =
+        serde_json::from_str(&fixture("advancedCommerceRequestRefundRequestV1.json")).unwrap();
     assert_eq!(request.items.len(), 2);
     assert!(request.refund_risking_preference);
     assert_eq!(
@@ -423,9 +438,9 @@ fn advanced_commerce_subscription_revoke_request() {
 }
 
 #[test]
-fn advanced_commerce_subscription_price_change_request() {
-    let request: AdvancedCommerceSubscriptionPriceChangeRequest = serde_json::from_str(&fixture(
-        "advancedCommerceSubscriptionPriceChangeRequest.json",
+fn advanced_commerce_subscription_price_change_request_v1() {
+    let request: AdvancedCommerceSubscriptionPriceChangeRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionPriceChangeRequestV1.json",
     ))
     .unwrap();
     assert_eq!(request.items.len(), 1);
@@ -498,9 +513,11 @@ fn advanced_commerce_subscription_change_metadata_response() {
 }
 
 #[test]
-fn advanced_commerce_subscription_migrate_request() {
-    let request: AdvancedCommerceSubscriptionMigrateRequest =
-        serde_json::from_str(&fixture("advancedCommerceSubscriptionMigrateRequest.json")).unwrap();
+fn advanced_commerce_subscription_migrate_request_v1() {
+    let request: AdvancedCommerceSubscriptionMigrateRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionMigrateRequestV1.json",
+    ))
+    .unwrap();
     assert_eq!(request.descriptors.description, "description");
     assert_eq!(request.descriptors.display_name, "display name");
     assert_eq!(request.items.len(), 1);
@@ -511,9 +528,9 @@ fn advanced_commerce_subscription_migrate_request() {
 }
 
 #[test]
-fn advanced_commerce_subscription_modify_in_app_request() {
-    let request: AdvancedCommerceSubscriptionModifyInAppRequest = serde_json::from_str(&fixture(
-        "advancedCommerceSubscriptionModifyInAppRequest.json",
+fn advanced_commerce_subscription_modify_in_app_request_v1() {
+    let request: AdvancedCommerceSubscriptionModifyInAppRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionModifyInAppRequestV1.json",
     ))
     .unwrap();
     assert_eq!(request.currency.as_deref(), Some("USD"));
@@ -526,9 +543,9 @@ fn advanced_commerce_subscription_modify_in_app_request() {
 }
 
 #[test]
-fn advanced_commerce_subscription_reactivate_in_app_request() {
-    let request: AdvancedCommerceSubscriptionReactivateInAppRequest = serde_json::from_str(&fixture(
-        "advancedCommerceSubscriptionReactivateInAppRequest.json",
+fn advanced_commerce_subscription_reactivate_in_app_request_v1() {
+    let request: AdvancedCommerceSubscriptionReactivateInAppRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionReactivateInAppRequestV1.json",
     ))
     .unwrap();
     assert!(request.items.is_some());
@@ -538,9 +555,9 @@ fn advanced_commerce_subscription_reactivate_in_app_request() {
 }
 
 #[test]
-fn advanced_commerce_subscription_change_metadata_request() {
-    let request: AdvancedCommerceSubscriptionChangeMetadataRequest = serde_json::from_str(&fixture(
-        "advancedCommerceSubscriptionChangeMetadataRequest.json",
+fn advanced_commerce_subscription_change_metadata_request_v1() {
+    let request: AdvancedCommerceSubscriptionChangeMetadataRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionChangeMetadataRequestV1.json",
     ))
     .unwrap();
     assert!(request.items.is_some());
@@ -599,9 +616,9 @@ fn advanced_commerce_subscription_change_metadata_descriptors() {
 }
 
 #[test]
-fn advanced_commerce_subscription_migrate_item() {
-    let item: AdvancedCommerceSubscriptionMigrateItem =
-        serde_json::from_str(&fixture("advancedCommerceSubscriptionMigrateItem.json")).unwrap();
+fn advanced_commerce_subscription_migrate_item_v1() {
+    let item: AdvancedCommerceSubscriptionMigrateItemV1 =
+        serde_json::from_str(&fixture("advancedCommerceSubscriptionMigrateItemV1.json")).unwrap();
     assert_eq!(item.description, "description");
     assert_eq!(item.display_name, "displayName");
     assert_eq!(item.sku, "sku");
@@ -635,9 +652,9 @@ fn advanced_commerce_subscription_modify_add_item() {
 }
 
 #[test]
-fn advanced_commerce_subscription_modify_change_item() {
-    let item: AdvancedCommerceSubscriptionModifyChangeItem = serde_json::from_str(&fixture(
-        "advancedCommerceSubscriptionModifyChangeItem.json",
+fn advanced_commerce_subscription_modify_change_item_v1() {
+    let item: AdvancedCommerceSubscriptionModifyChangeItemV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionModifyChangeItemV1.json",
     ))
     .unwrap();
     assert_eq!(item.description, "description");
@@ -678,9 +695,11 @@ fn advanced_commerce_subscription_modify_period_change() {
 }
 
 #[test]
-fn advanced_commerce_subscription_price_change_item() {
-    let item: AdvancedCommerceSubscriptionPriceChangeItem =
-        serde_json::from_str(&fixture("advancedCommerceSubscriptionPriceChangeItem.json")).unwrap();
+fn advanced_commerce_subscription_price_change_item_v1() {
+    let item: AdvancedCommerceSubscriptionPriceChangeItemV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionPriceChangeItemV1.json",
+    ))
+    .unwrap();
     assert_eq!(item.sku, "sku");
     assert_eq!(item.price, 16000);
     assert_eq!(
@@ -698,8 +717,9 @@ fn advanced_commerce_subscription_price_change_item_dependent_sku_validation() {
     let valid_sku = "A".repeat(128);
     let too_long_sku = "A".repeat(129);
 
-    let item = AdvancedCommerceSubscriptionPriceChangeItem::new("sku".to_string(), 1000, Some(vec![valid_sku.clone()]))
-        .unwrap();
+    let item =
+        AdvancedCommerceSubscriptionPriceChangeItemV1::new("sku".to_string(), 1000, Some(vec![valid_sku.clone()]))
+            .unwrap();
     assert_eq!(
         item.dependent_skus
             .as_ref()
@@ -708,11 +728,11 @@ fn advanced_commerce_subscription_price_change_item_dependent_sku_validation() {
     );
 
     assert!(matches!(
-        AdvancedCommerceSubscriptionPriceChangeItem::new("sku".to_string(), 1000, Some(vec![too_long_sku])),
+        AdvancedCommerceSubscriptionPriceChangeItemV1::new("sku".to_string(), 1000, Some(vec![too_long_sku])),
         Err(ValidationError::SkuTooLong(129))
     ));
 
-    let nil_list_item = AdvancedCommerceSubscriptionPriceChangeItem::new("sku".to_string(), 1000, None).unwrap();
+    let nil_list_item = AdvancedCommerceSubscriptionPriceChangeItemV1::new("sku".to_string(), 1000, None).unwrap();
     assert_eq!(nil_list_item.dependent_skus, None);
 }
 
@@ -726,9 +746,9 @@ fn advanced_commerce_subscription_reactivate_item() {
 }
 
 #[test]
-fn advanced_commerce_subscription_change_metadata_item() {
-    let item: AdvancedCommerceSubscriptionChangeMetadataItem = serde_json::from_str(&fixture(
-        "advancedCommerceSubscriptionChangeMetadataItem.json",
+fn advanced_commerce_subscription_change_metadata_item_v1() {
+    let item: AdvancedCommerceSubscriptionChangeMetadataItemV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionChangeMetadataItemV1.json",
     ))
     .unwrap();
     assert_eq!(item.description.as_deref(), Some("description"));
@@ -785,8 +805,10 @@ fn advanced_commerce_subscription_migrate_response() {
 
 #[test]
 fn one_time_charge_create_request_deserialization_sets_operation_and_version() {
-    let request: AdvancedCommerceOneTimeChargeCreateRequest =
-        serde_json::from_str(&fixture("advancedCommerceOneTimeChargeCreateRequest.json")).unwrap();
+    let request: AdvancedCommerceOneTimeChargeCreateRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceOneTimeChargeCreateRequestV1.json",
+    ))
+    .unwrap();
 
     let node = serde_json::to_value(&request).unwrap();
     assert_eq!(node["operation"], "CREATE_ONE_TIME_CHARGE");
@@ -795,8 +817,8 @@ fn one_time_charge_create_request_deserialization_sets_operation_and_version() {
 
 #[test]
 fn subscription_create_request_deserialization_sets_operation_and_version() {
-    let request: AdvancedCommerceSubscriptionCreateRequest =
-        serde_json::from_str(&fixture("advancedCommerceSubscriptionCreateRequest.json")).unwrap();
+    let request: AdvancedCommerceSubscriptionCreateRequestV1 =
+        serde_json::from_str(&fixture("advancedCommerceSubscriptionCreateRequestV1.json")).unwrap();
 
     let node = serde_json::to_value(&request).unwrap();
     assert_eq!(node["operation"], "CREATE_SUBSCRIPTION");
@@ -805,8 +827,8 @@ fn subscription_create_request_deserialization_sets_operation_and_version() {
 
 #[test]
 fn subscription_modify_in_app_request_deserialization_sets_operation_and_version() {
-    let request: AdvancedCommerceSubscriptionModifyInAppRequest = serde_json::from_str(&fixture(
-        "advancedCommerceSubscriptionModifyInAppRequest.json",
+    let request: AdvancedCommerceSubscriptionModifyInAppRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionModifyInAppRequestV1.json",
     ))
     .unwrap();
 
@@ -817,8 +839,8 @@ fn subscription_modify_in_app_request_deserialization_sets_operation_and_version
 
 #[test]
 fn subscription_reactivate_in_app_request_deserialization_sets_operation_and_version() {
-    let request: AdvancedCommerceSubscriptionReactivateInAppRequest = serde_json::from_str(&fixture(
-        "advancedCommerceSubscriptionReactivateInAppRequest.json",
+    let request: AdvancedCommerceSubscriptionReactivateInAppRequestV1 = serde_json::from_str(&fixture(
+        "advancedCommerceSubscriptionReactivateInAppRequestV1.json",
     ))
     .unwrap();
 
@@ -959,12 +981,12 @@ fn advanced_commerce_transaction_item_with_offer() {
         serde_json::from_str(&fixture("advancedCommerceTransactionItemWithOffer.json")).unwrap();
     assert_eq!(
         item.offer,
-        Some(AdvancedCommerceOffer::new(
-            AdvancedCommerceOfferPeriod::P1m,
-            1,
-            1000,
-            AdvancedCommerceOfferReason::Acquisition,
-        ))
+        Some(AdvancedCommerceOfferInfo {
+            period: Some(AdvancedCommerceOfferPeriod::P1m),
+            period_count: Some(1),
+            price: Some(1000),
+            reason: Some(AdvancedCommerceOfferReason::Acquisition),
+        })
     );
     assert_eq!(item.price, Some(9990));
     assert_eq!(item.refunds, None);
@@ -979,12 +1001,12 @@ fn advanced_commerce_renewal_item_with_offer() {
     assert_eq!(item.sku.as_deref(), Some("com.example.sku.premium"));
     assert_eq!(
         item.offer,
-        Some(AdvancedCommerceOffer::new(
-            AdvancedCommerceOfferPeriod::P1w,
-            3,
-            5000,
-            AdvancedCommerceOfferReason::WinBack,
-        ))
+        Some(AdvancedCommerceOfferInfo {
+            period: Some(AdvancedCommerceOfferPeriod::P1w),
+            period_count: Some(3),
+            price: Some(5000),
+            reason: Some(AdvancedCommerceOfferReason::WinBack),
+        })
     );
     assert_eq!(item.price, Some(9990));
     assert_eq!(item.price_increase_info, None);
@@ -1003,4 +1025,308 @@ fn advanced_commerce_info_without_properties() {
     assert_eq!(renewal_info.items, None);
     assert_eq!(renewal_info.period, None);
     assert_codable_round_trips(&renewal_info);
+}
+
+fn v2_request_info(id: &str) -> AdvancedCommerceRequestInfo {
+    AdvancedCommerceRequestInfo::new(uuid::Uuid::parse_str(id).unwrap())
+}
+
+#[test]
+fn advanced_commerce_one_time_charge_create_request_v2() {
+    let request = AdvancedCommerceOneTimeChargeCreateRequest::new(
+        v2_request_info("f55df048-4cd8-4261-b404-b6f813ff70e5"),
+        "USD".to_string(),
+        vec![AdvancedCommerceOneTimeChargeItem::new(
+            "BOOK_SHERLOCK_HOLMES".to_string(),
+            "The Sherlock Holmes, 5th Edition".to_string(),
+            "Sherlock Holmes".to_string(),
+            4990,
+        )],
+    )
+    .unwrap()
+    .with_tax_code("C003-00-2".to_string())
+    .with_storefront("USA".to_string());
+
+    assert_eq!(
+        serde_json::json!({
+            "operation": "CREATE_ONE_TIME_CHARGE",
+            "version": "2",
+            "requestInfo": { "requestReferenceId": "f55df048-4cd8-4261-b404-b6f813ff70e5" },
+            "currency": "USD",
+            "taxCode": "C003-00-2",
+            "storefront": "USA",
+            "items": [{
+                "SKU": "BOOK_SHERLOCK_HOLMES",
+                "displayName": "Sherlock Holmes",
+                "description": "The Sherlock Holmes, 5th Edition",
+                "price": 4990
+            }]
+        }),
+        serde_json::to_value(&request).unwrap()
+    );
+    assert_codable_round_trips(&request);
+    assert!(AdvancedCommerceOneTimeChargeCreateRequest::new(
+        v2_request_info("f55df048-4cd8-4261-b404-b6f813ff70e5"),
+        "USD".to_string(),
+        vec![],
+    )
+    .is_err());
+}
+
+#[test]
+fn advanced_commerce_subscription_create_request_v2_volume_pricing() {
+    let request = AdvancedCommerceSubscriptionCreateRequest::new(
+        "USD".to_string(),
+        vec![AdvancedCommerceSubscriptionCreateItem::new(
+            "GROUP_PRO_1M".to_string(),
+            "Shared access for your group".to_string(),
+            "Group Pro".to_string(),
+        )
+        .with_period(AdvancedCommercePeriod::P1M)
+        .with_seat_price_tiers(
+            vec![
+                AdvancedCommerceSeatPriceTier::new(9990).with_maximum_seat_quantity(5),
+                AdvancedCommerceSeatPriceTier::new(7990).with_maximum_seat_quantity(5),
+                AdvancedCommerceSeatPriceTier::new(5990),
+            ],
+            8,
+        )],
+        v2_request_info("9a4d7e2b-1c3f-4e8a-b5d6-0f2e7c9a1b34"),
+    )
+    .unwrap()
+    .with_tax_code("C003-00-1".to_string())
+    .with_storefront("USA".to_string());
+
+    assert_eq!(
+        serde_json::json!({
+            "operation": "CREATE_SUBSCRIPTION",
+            "version": "2",
+            "requestInfo": { "requestReferenceId": "9a4d7e2b-1c3f-4e8a-b5d6-0f2e7c9a1b34" },
+            "currency": "USD",
+            "taxCode": "C003-00-1",
+            "storefront": "USA",
+            "items": [{
+                "SKU": "GROUP_PRO_1M",
+                "displayName": "Group Pro",
+                "description": "Shared access for your group",
+                "period": "P1M",
+                "seatPriceTiers": [
+                    { "maximumSeatQuantity": 5, "price": 9990 },
+                    { "maximumSeatQuantity": 5, "price": 7990 },
+                    { "price": 5990 }
+                ],
+                "finalQuantity": 8
+            }]
+        }),
+        serde_json::to_value(&request).unwrap()
+    );
+    assert_eq!(AdvancedCommerceInAppRequestVersion::V2, request.version);
+    assert_codable_round_trips(&request);
+}
+
+#[test]
+fn advanced_commerce_subscription_create_request_v2_with_bundle_and_offer() {
+    let request = AdvancedCommerceSubscriptionCreateRequest::new(
+        "USD".to_string(),
+        vec![AdvancedCommerceSubscriptionCreateItem::new(
+            "SUITE_1M".to_string(),
+            "All apps".to_string(),
+            "Suite".to_string(),
+        )
+        .with_price(7990)
+        .with_offer(AdvancedCommerceOffer::new(
+            AdvancedCommerceOfferPeriod::P1m,
+            2,
+            3990,
+        ))
+        .with_partners(vec![AdvancedCommercePartner::new(
+            "partner-1".to_string(),
+            "Partner".to_string(),
+        )])
+        .with_is_unbundleable(true)
+        .with_bundle_items(vec![AdvancedCommerceCreateBundleItem::new(
+            "APP_A_1M".to_string(),
+            "App A".to_string(),
+            "App A".to_string(),
+            3990,
+        )
+        .with_app_apple_id(120398)
+        .with_previous_transaction_id("123".to_string())])],
+        v2_request_info("74ad2401-488d-4e1a-9c9d-80cdf0efed67"),
+    )
+    .unwrap()
+    .with_period(AdvancedCommercePeriod::P1M)
+    .with_display_name("Suite".to_string())
+    .with_principal_app_apple_id(42);
+
+    assert_eq!(
+        serde_json::json!({
+            "operation": "CREATE_SUBSCRIPTION",
+            "version": "2",
+            "requestInfo": { "requestReferenceId": "74ad2401-488d-4e1a-9c9d-80cdf0efed67" },
+            "currency": "USD",
+            "displayName": "Suite",
+            "period": "P1M",
+            "principalAppAppleId": 42,
+            "items": [{
+                "SKU": "SUITE_1M",
+                "displayName": "Suite",
+                "description": "All apps",
+                "price": 7990,
+                "isUnbundleable": true,
+                "offer": { "period": "P1M", "periodCount": 2, "price": 3990 },
+                "partners": [{ "id": "partner-1", "name": "Partner" }],
+                "bundleItems": [{
+                    "SKU": "APP_A_1M",
+                    "displayName": "App A",
+                    "description": "App A",
+                    "price": 3990,
+                    "appAppleId": 120398,
+                    "previousTransactionId": "123"
+                }]
+            }]
+        }),
+        serde_json::to_value(&request).unwrap()
+    );
+    assert_codable_round_trips(&request);
+}
+
+#[test]
+fn advanced_commerce_subscription_modify_in_app_request_v2_add_seats() {
+    let request = AdvancedCommerceSubscriptionModifyInAppRequest::new(
+        vec![AdvancedCommerceSubscriptionModifyChangeItem::new(
+            "GROUP_PRO_1M".to_string(),
+            "Shared access for your group".to_string(),
+            "Group Pro".to_string(),
+            AdvancedCommercePeriod::P1M,
+            "C003-00-1".to_string(),
+        )
+        .with_seat_price_tiers(
+            vec![
+                AdvancedCommerceSeatPriceTier::new(9990).with_maximum_seat_quantity(5),
+                AdvancedCommerceSeatPriceTier::new(7990).with_maximum_seat_quantity(5),
+                AdvancedCommerceSeatPriceTier::new(5990),
+            ],
+            12,
+        )
+        .with_transaction_id("12345".to_string())],
+        "USD".to_string(),
+        AdvancedCommerceEffective::Immediately,
+        v2_request_info("c7e1f4a2-8b3d-4f6e-a9c1-5d2b8e0f7a36"),
+        "12345".to_string(),
+    )
+    .unwrap()
+    .with_storefront("USA".to_string());
+
+    assert_eq!(
+        serde_json::json!({
+            "operation": "MODIFY_SUBSCRIPTION",
+            "version": "2",
+            "transactionId": "12345",
+            "requestInfo": { "requestReferenceId": "c7e1f4a2-8b3d-4f6e-a9c1-5d2b8e0f7a36" },
+            "currency": "USD",
+            "storefront": "USA",
+            "effective": "IMMEDIATELY",
+            "changeItems": [{
+                "currentSKU": "GROUP_PRO_1M",
+                "displayName": "Group Pro",
+                "description": "Shared access for your group",
+                "period": "P1M",
+                "seatPriceTiers": [
+                    { "maximumSeatQuantity": 5, "price": 9990 },
+                    { "maximumSeatQuantity": 5, "price": 7990 },
+                    { "price": 5990 }
+                ],
+                "finalQuantity": 12,
+                "transactionId": "12345",
+                "taxCode": "C003-00-1"
+            }]
+        }),
+        serde_json::to_value(&request).unwrap()
+    );
+    assert_codable_round_trips(&request);
+}
+
+#[test]
+fn advanced_commerce_subscription_modify_in_app_request_v2_upgrade() {
+    let request = AdvancedCommerceSubscriptionModifyInAppRequest::new(
+        vec![AdvancedCommerceSubscriptionModifyChangeItem::new(
+            "ANNES_GOLD_TIER_1M".to_string(),
+            "Access to Anne's Game Stream & chat".to_string(),
+            "Platinum Tier".to_string(),
+            AdvancedCommercePeriod::P1Y,
+            "C003-00-1".to_string(),
+        )
+        .with_sku("ANNES_PLATINUM_TIER_1Y".to_string())
+        .with_price(99990)
+        .with_transaction_id("12345".to_string())],
+        "USD".to_string(),
+        AdvancedCommerceEffective::Immediately,
+        v2_request_info("e2a88501-25ba-403a-9c46-d7b8eecc56ba"),
+        "12345".to_string(),
+    )
+    .unwrap()
+    .with_storefront("USA".to_string());
+
+    assert_eq!(
+        serde_json::json!({
+            "operation": "MODIFY_SUBSCRIPTION",
+            "version": "2",
+            "transactionId": "12345",
+            "requestInfo": { "requestReferenceId": "e2a88501-25ba-403a-9c46-d7b8eecc56ba" },
+            "currency": "USD",
+            "storefront": "USA",
+            "effective": "IMMEDIATELY",
+            "changeItems": [{
+                "currentSKU": "ANNES_GOLD_TIER_1M",
+                "SKU": "ANNES_PLATINUM_TIER_1Y",
+                "displayName": "Platinum Tier",
+                "description": "Access to Anne's Game Stream & chat",
+                "period": "P1Y",
+                "price": 99990,
+                "transactionId": "12345",
+                "taxCode": "C003-00-1"
+            }]
+        }),
+        serde_json::to_value(&request).unwrap()
+    );
+    assert_codable_round_trips(&request);
+}
+
+#[test]
+fn advanced_commerce_subscription_reactivate_in_app_request_v2() {
+    let request = AdvancedCommerceSubscriptionReactivateInAppRequest::new(
+        v2_request_info("e2a88501-25ba-403a-9c46-d7b8eecc56ba"),
+        "12345".to_string(),
+    )
+    .with_storefront("USA".to_string());
+
+    assert_eq!(
+        serde_json::json!({
+            "operation": "REACTIVATE_SUBSCRIPTION",
+            "version": "2",
+            "transactionId": "12345",
+            "requestInfo": { "requestReferenceId": "e2a88501-25ba-403a-9c46-d7b8eecc56ba" },
+            "storefront": "USA"
+        }),
+        serde_json::to_value(&request).unwrap()
+    );
+    assert_codable_round_trips(&request);
+}
+
+#[test]
+fn advanced_commerce_transaction_item_with_offer_without_reason() {
+    let item: AdvancedCommerceTransactionItem =
+        serde_json::from_str(r#"{"SKU": "GROUP_PRO_1M", "offer": {"period": "P1M", "periodCount": 2, "price": 3990}}"#)
+            .unwrap();
+    assert_eq!(
+        item.offer,
+        Some(AdvancedCommerceOfferInfo {
+            period: Some(AdvancedCommerceOfferPeriod::P1m),
+            period_count: Some(2),
+            price: Some(3990),
+            reason: None,
+        })
+    );
+    assert_codable_round_trips(&item);
 }

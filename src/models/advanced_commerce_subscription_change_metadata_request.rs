@@ -1,64 +1,47 @@
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
+use crate::models::advanced_commerce_effective::AdvancedCommerceEffective;
 use crate::models::advanced_commerce_request_info::AdvancedCommerceRequestInfo;
-use crate::models::advanced_commerce_subscription_change_metadata_descriptors::AdvancedCommerceSubscriptionChangeMetadataDescriptors;
 use crate::models::advanced_commerce_subscription_change_metadata_item::AdvancedCommerceSubscriptionChangeMetadataItem;
 
-/// The request data your app provides to change the metadata of an auto-renewable subscription.
+/// The request body you use to change the metadata of an auto-renewable subscription (version 2).
 ///
-/// [AdvancedCommerceSubscriptionChangeMetadataRequest](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionchangemetadatarequest)
-#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+/// [SubscriptionChangeMetadataRequest](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionchangemetadatarequest)
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AdvancedCommerceSubscriptionChangeMetadataRequest {
-    /// The metadata to include in server requests.
-    ///
-    /// [requestInfo](https://developer.apple.com/documentation/advancedcommerceapi/requestinfo)
-    pub request_info: AdvancedCommerceRequestInfo,
-
-    /// The data your app provides to change the descriptors of an auto-renewable subscription.
-    ///
-    /// [AdvancedCommerceSubscriptionChangeMetadataDescriptors](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionchangemetadatadescriptors)
+    /// [displayName](https://developer.apple.com/documentation/advancedcommerceapi/displayname)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub descriptors: Option<AdvancedCommerceSubscriptionChangeMetadataDescriptors>,
+    pub display_name: Option<String>,
 
-    /// The list of items to change metadata for in the subscription.
-    ///
-    /// [AdvancedCommerceSubscriptionChangeMetadataItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionchangemetadatitem)
+    /// [effective](https://developer.apple.com/documentation/advancedcommerceapi/effective)
+    pub effective: AdvancedCommerceEffective,
+
+    /// [SubscriptionChangeMetadataItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionchangemetadataitem)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub items: Option<Vec<AdvancedCommerceSubscriptionChangeMetadataItem>>,
 
-    /// The storefront for the transaction.
-    ///
-    /// [storefront](https://developer.apple.com/documentation/advancedcommerceapi/onetimechargecreaterequest)
+    /// [requestInfo](https://developer.apple.com/documentation/advancedcommerceapi/requestinfo)
+    pub request_info: AdvancedCommerceRequestInfo,
+
+    /// [storefront](https://developer.apple.com/documentation/advancedcommerceapi/storefront)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub storefront: Option<String>,
-
-    /// The tax code for this product.
-    ///
-    /// [TaxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub tax_code: Option<String>,
 }
 
 impl AdvancedCommerceSubscriptionChangeMetadataRequest {
-    pub fn new(request_reference_id: Uuid) -> Self {
+    pub fn new(effective: AdvancedCommerceEffective, request_info: AdvancedCommerceRequestInfo) -> Self {
         Self {
-            request_info: AdvancedCommerceRequestInfo::new(request_reference_id),
-            descriptors: None,
+            display_name: None,
+            effective,
             items: None,
+            request_info,
             storefront: None,
-            tax_code: None,
         }
     }
 
-    pub fn with_request_info(mut self, request_info: AdvancedCommerceRequestInfo) -> Self {
-        self.request_info = request_info;
-        self
-    }
-
-    pub fn with_descriptors(mut self, descriptors: AdvancedCommerceSubscriptionChangeMetadataDescriptors) -> Self {
-        self.descriptors = Some(descriptors);
+    pub fn with_display_name(mut self, display_name: String) -> Self {
+        self.display_name = Some(display_name);
         self
     }
 
@@ -67,23 +50,8 @@ impl AdvancedCommerceSubscriptionChangeMetadataRequest {
         self
     }
 
-    pub fn add_item(mut self, item: AdvancedCommerceSubscriptionChangeMetadataItem) -> Self {
-        if self.items.is_none() {
-            self.items = Some(Vec::new());
-        }
-        if let Some(ref mut items) = self.items {
-            items.push(item);
-        }
-        self
-    }
-
     pub fn with_storefront(mut self, storefront: String) -> Self {
         self.storefront = Some(storefront);
-        self
-    }
-
-    pub fn with_tax_code(mut self, tax_code: String) -> Self {
-        self.tax_code = Some(tax_code);
         self
     }
 }

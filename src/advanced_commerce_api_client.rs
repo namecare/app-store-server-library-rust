@@ -8,17 +8,22 @@ use crate::api_client::api_client::ApiClient;
 use crate::api_client::error::{ApiClientError, ConfigurationError};
 use crate::api_client::transport::Transport;
 use crate::models::advanced_commerce_request_refund_request::AdvancedCommerceRequestRefundRequest;
+use crate::models::advanced_commerce_request_refund_request_v1::AdvancedCommerceRequestRefundRequestV1;
 use crate::models::advanced_commerce_request_refund_response::AdvancedCommerceRequestRefundResponse;
 use crate::models::advanced_commerce_subscription_cancel_request::AdvancedCommerceSubscriptionCancelRequest;
 use crate::models::advanced_commerce_subscription_cancel_response::AdvancedCommerceSubscriptionCancelResponse;
 use crate::models::advanced_commerce_subscription_change_metadata_request::AdvancedCommerceSubscriptionChangeMetadataRequest;
+use crate::models::advanced_commerce_subscription_change_metadata_request_v1::AdvancedCommerceSubscriptionChangeMetadataRequestV1;
 use crate::models::advanced_commerce_subscription_change_metadata_response::AdvancedCommerceSubscriptionChangeMetadataResponse;
 use crate::models::advanced_commerce_subscription_migrate_request::AdvancedCommerceSubscriptionMigrateRequest;
+use crate::models::advanced_commerce_subscription_migrate_request_v1::AdvancedCommerceSubscriptionMigrateRequestV1;
 use crate::models::advanced_commerce_subscription_migrate_response::AdvancedCommerceSubscriptionMigrateResponse;
 use crate::models::advanced_commerce_subscription_price_change_request::AdvancedCommerceSubscriptionPriceChangeRequest;
+use crate::models::advanced_commerce_subscription_price_change_request_v1::AdvancedCommerceSubscriptionPriceChangeRequestV1;
 use crate::models::advanced_commerce_subscription_price_change_response::AdvancedCommerceSubscriptionPriceChangeResponse;
 use crate::models::advanced_commerce_subscription_revoke_request::AdvancedCommerceSubscriptionRevokeRequest;
 use crate::models::advanced_commerce_subscription_revoke_response::AdvancedCommerceSubscriptionRevokeResponse;
+use crate::models::advanced_commerce_transactions_response::AdvancedCommerceTransactionsResponse;
 use crate::models::app_store_environment::Environment;
 
 /// The error returned by [`AdvancedCommerceApiClient`].
@@ -173,7 +178,7 @@ impl<T: Transport> AdvancedCommerceApiClient<T> {
     ///
     /// # Returns
     ///
-    /// A response that indicates the metadata was successfully changed.
+    /// The signed transactions and renewal information that result from the request.
     ///
     /// # Errors
     ///
@@ -182,6 +187,44 @@ impl<T: Transport> AdvancedCommerceApiClient<T> {
         &self,
         transaction_id: &str,
         subscription_change_metadata_request: &AdvancedCommerceSubscriptionChangeMetadataRequest,
+    ) -> Result<AdvancedCommerceTransactionsResponse, AdvancedCommerceApiClientError> {
+        let path = format!(
+            "/advancedCommerce/v2/subscription/changeMetadata/{}",
+            transaction_id
+        );
+        self.request(
+            path.as_str(),
+            Method::POST,
+            Some(subscription_change_metadata_request),
+        )
+        .await
+    }
+
+    /// Update the SKU, display name, and description associated with a subscription,
+    /// without affecting the subscription's billing or its service.
+    ///
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/change-subscription-metadata)
+    ///
+    /// Uses version 1 of the endpoint. Prefer [`Self::change_subscription_metadata`].
+    ///
+    /// # Arguments
+    ///
+    /// * `transaction_id` - The transaction identifier of the auto-renewable subscription to get changes to its metadata.
+    ///   Use the subscription's original transaction ID or any subsequent transaction ID
+    ///   of a transaction related to the subscription.
+    /// * `subscription_change_metadata_request` - The request body that contains the metadata changes.
+    ///
+    /// # Returns
+    ///
+    /// A response that indicates the metadata was successfully changed.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn change_subscription_metadata_v1(
+        &self,
+        transaction_id: &str,
+        subscription_change_metadata_request: &AdvancedCommerceSubscriptionChangeMetadataRequestV1,
     ) -> Result<AdvancedCommerceSubscriptionChangeMetadataResponse, AdvancedCommerceApiClientError> {
         let path = format!(
             "/advancedCommerce/v1/subscription/changeMetadata/{}",
@@ -195,10 +238,48 @@ impl<T: Transport> AdvancedCommerceApiClient<T> {
         .await
     }
 
+    /// Increase or decrease the price of an auto-renewable subscription at the next renewal,
+    /// including the volume price tiers of a multiseat purchase.
+    ///
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/change-subscription-price)
+    ///
+    /// # Arguments
+    ///
+    /// * `transaction_id` - A transaction identifier of the auto-renewable subscription that is subject to the price change.
+    ///   Use the subscription's original transaction ID or any subsequent transaction ID
+    ///   of a transaction related to the subscription.
+    /// * `subscription_price_change_request` - The request body that contains the details of the price change.
+    ///
+    /// # Returns
+    ///
+    /// The signed transactions and renewal information that result from the request.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn change_subscription_price(
+        &self,
+        transaction_id: &str,
+        subscription_price_change_request: &AdvancedCommerceSubscriptionPriceChangeRequest,
+    ) -> Result<AdvancedCommerceTransactionsResponse, AdvancedCommerceApiClientError> {
+        let path = format!(
+            "/advancedCommerce/v2/subscription/changePrice/{}",
+            transaction_id
+        );
+        self.request(
+            path.as_str(),
+            Method::POST,
+            Some(subscription_price_change_request),
+        )
+        .await
+    }
+
     /// Increase or decrease the price of an auto-renewable subscription, a bundle,
     /// or individual items within a subscription at the next renewal.
     ///
     /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/change-subscription-price)
+    ///
+    /// Uses version 1 of the endpoint. Prefer [`Self::change_subscription_price`].
     ///
     /// # Arguments
     ///
@@ -214,10 +295,10 @@ impl<T: Transport> AdvancedCommerceApiClient<T> {
     /// # Errors
     ///
     /// Returns an `APIError` if the request could not be processed.
-    pub async fn change_subscription_price(
+    pub async fn change_subscription_price_v1(
         &self,
         transaction_id: &str,
-        subscription_price_change_request: &AdvancedCommerceSubscriptionPriceChangeRequest,
+        subscription_price_change_request: &AdvancedCommerceSubscriptionPriceChangeRequestV1,
     ) -> Result<AdvancedCommerceSubscriptionPriceChangeResponse, AdvancedCommerceApiClientError> {
         let path = format!(
             "/advancedCommerce/v1/subscription/changePrice/{}",
@@ -245,7 +326,7 @@ impl<T: Transport> AdvancedCommerceApiClient<T> {
     ///
     /// # Returns
     ///
-    /// A response that indicates the subscription was successfully migrated.
+    /// The signed transactions and renewal information that result from the request.
     ///
     /// # Errors
     ///
@@ -254,6 +335,44 @@ impl<T: Transport> AdvancedCommerceApiClient<T> {
         &self,
         transaction_id: &str,
         subscription_migrate_request: &AdvancedCommerceSubscriptionMigrateRequest,
+    ) -> Result<AdvancedCommerceTransactionsResponse, AdvancedCommerceApiClientError> {
+        let path = format!(
+            "/advancedCommerce/v2/subscription/migrate/{}",
+            transaction_id
+        );
+        self.request(
+            path.as_str(),
+            Method::POST,
+            Some(subscription_migrate_request),
+        )
+        .await
+    }
+
+    /// Migrate a subscription that a customer purchased through In-App Purchase
+    /// to a subscription you manage using the Advanced Commerce API.
+    ///
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/migrate-subscription-to-advanced-commerce-api)
+    ///
+    /// Uses version 1 of the endpoint. Prefer [`Self::migrate_subscription`].
+    ///
+    /// # Arguments
+    ///
+    /// * `transaction_id` - The transaction identifier of the auto-renewable subscription to migrate.
+    ///   Use the subscription's original transaction ID or any subsequent transaction ID
+    ///   of a transaction related to the subscription.
+    /// * `subscription_migrate_request` - The request body that contains the details for the migration.
+    ///
+    /// # Returns
+    ///
+    /// A response that indicates the subscription was successfully migrated.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn migrate_subscription_v1(
+        &self,
+        transaction_id: &str,
+        subscription_migrate_request: &AdvancedCommerceSubscriptionMigrateRequestV1,
     ) -> Result<AdvancedCommerceSubscriptionMigrateResponse, AdvancedCommerceApiClientError> {
         let path = format!(
             "/advancedCommerce/v1/subscription/migrate/{}",
@@ -278,7 +397,7 @@ impl<T: Transport> AdvancedCommerceApiClient<T> {
     ///
     /// # Returns
     ///
-    /// A response that indicates the refund request was successfully processed.
+    /// The signed transactions and renewal information that result from the request.
     ///
     /// # Errors
     ///
@@ -287,6 +406,37 @@ impl<T: Transport> AdvancedCommerceApiClient<T> {
         &self,
         transaction_id: &str,
         request_refund_request: &AdvancedCommerceRequestRefundRequest,
+    ) -> Result<AdvancedCommerceTransactionsResponse, AdvancedCommerceApiClientError> {
+        let path = format!(
+            "/advancedCommerce/v2/transaction/requestRefund/{}",
+            transaction_id
+        );
+        self.request(path.as_str(), Method::POST, Some(request_refund_request))
+            .await
+    }
+
+    /// Request a refund for a one-time charge or subscription transaction.
+    ///
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/request-transaction-refund)
+    ///
+    /// Uses version 1 of the endpoint. Prefer [`Self::request_transaction_refund`].
+    ///
+    /// # Arguments
+    ///
+    /// * `transaction_id` - The transaction identifier for which you request a refund.
+    /// * `request_refund_request` - The request body for the refund.
+    ///
+    /// # Returns
+    ///
+    /// A response that indicates the refund request was successfully processed.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn request_transaction_refund_v1(
+        &self,
+        transaction_id: &str,
+        request_refund_request: &AdvancedCommerceRequestRefundRequestV1,
     ) -> Result<AdvancedCommerceRequestRefundResponse, AdvancedCommerceApiClientError> {
         let path = format!(
             "/advancedCommerce/v1/transaction/requestRefund/{}",
@@ -850,6 +1000,66 @@ pub enum ApiErrorCode {
     /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/unexpectedversion)
     UnexpectedVersion = 4000084,
 
+    /// The request includes too many volume price tiers.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/toomanyseatpricetierserror)
+    TooManySeatPriceTiersError = 4000266,
+
+    /// A volume price tier has an invalid maximum seat quantity.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/invalidmaximumseatquantityerror)
+    InvalidMaximumSeatQuantityError = 4000267,
+
+    /// The volume price tiers aren't in order of decreasing price.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/seatpricetiersnotdecreasingerror)
+    SeatPriceTiersNotDecreasingError = 4000268,
+
+    /// The request includes volume price tiers for a bundle.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/seatpricetiersnotallowedforbundleerror)
+    SeatPriceTiersNotAllowedForBundleError = 4000269,
+
+    /// The request includes both a price and volume price tiers for an item.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/pricenotallowedwithseatpricetierserror)
+    PriceNotAllowedWithSeatPriceTiersError = 4000270,
+
+    /// The request includes a final quantity or volume price tiers without the other.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/finalquantityandseatpricetiersnotpairederror)
+    FinalQuantityAndSeatPriceTiersNotPairedError = 4000279,
+
+    /// The final number of seats is invalid.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/invalidfinalquantityerror)
+    InvalidFinalQuantityError = 4000280,
+
+    /// The request would reduce the number of seats.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/seatdecreasenotallowederror)
+    SeatDecreaseNotAllowedError = 4000281,
+
+    /// A request to add seats includes other changes.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/addseatsmustbesolechangeerror)
+    AddSeatsMustBeSoleChangeError = 4000282,
+
+    /// A request to add seats doesn't take effect immediately.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/addseatsrequiresimmediateeffectiveerror)
+    AddSeatsRequiresImmediateEffectiveError = 4000285,
+
+    /// The request doesn't include volume price tiers for an item that requires them.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/seatpricetiersrequirederror)
+    SeatPriceTiersRequiredError = 4000287,
+
+    /// The request combines a custom refund with a revocation for a multiseat purchase.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/customrefundwithrevokenotallowedformultiseatsubscriptionerror)
+    CustomRefundWithRevokeNotAllowedForMultiSeatSubscriptionError = 4000288,
+
+    /// The number of seats to revoke is invalid.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/invalidrevokeseatquantityerror)
+    InvalidRevokeSeatQuantityError = 4000289,
+
+    /// The request includes a number of seats to revoke for a subscription that isn't a multiseat purchase.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/revokeseatquantityrequiresmultiseatsubscriptionerror)
+    RevokeSeatQuantityRequiresMultiSeatSubscriptionError = 4000290,
+
+    /// The request uses a version of the API that doesn't support multiseat purchases.
+    /// [Documentation](https://developer.apple.com/documentation/advancedcommerceapi/subsforgroupsrequireslatestversionerror)
+    SubsForGroupsRequiresLatestVersionError = 4000298,
+
     /// An unknown error
     Unknown = -1,
 }
@@ -988,6 +1198,21 @@ impl ApiErrorCode {
             4030025 => Self::TransactionCannotBeRefundedContactSupport,
             4010000 => Self::Unauthorized,
             4000084 => Self::UnexpectedVersion,
+            4000266 => Self::TooManySeatPriceTiersError,
+            4000267 => Self::InvalidMaximumSeatQuantityError,
+            4000268 => Self::SeatPriceTiersNotDecreasingError,
+            4000269 => Self::SeatPriceTiersNotAllowedForBundleError,
+            4000270 => Self::PriceNotAllowedWithSeatPriceTiersError,
+            4000279 => Self::FinalQuantityAndSeatPriceTiersNotPairedError,
+            4000280 => Self::InvalidFinalQuantityError,
+            4000281 => Self::SeatDecreaseNotAllowedError,
+            4000282 => Self::AddSeatsMustBeSoleChangeError,
+            4000285 => Self::AddSeatsRequiresImmediateEffectiveError,
+            4000287 => Self::SeatPriceTiersRequiredError,
+            4000288 => Self::CustomRefundWithRevokeNotAllowedForMultiSeatSubscriptionError,
+            4000289 => Self::InvalidRevokeSeatQuantityError,
+            4000290 => Self::RevokeSeatQuantityRequiresMultiSeatSubscriptionError,
+            4000298 => Self::SubsForGroupsRequiresLatestVersionError,
             _ => Self::Unknown,
         }
     }
