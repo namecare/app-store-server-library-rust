@@ -1,6 +1,7 @@
 use std::fs;
 
 use app_store_server_library::crypto::{jws, CryptoProvider};
+use app_store_server_library::models::additional_transaction_reason::AdditionalTransactionReason;
 use app_store_server_library::models::advanced_commerce_period::AdvancedCommercePeriod;
 use app_store_server_library::models::advanced_commerce_price_increase_info_status::AdvancedCommercePriceIncreaseInfoStatus;
 use app_store_server_library::models::advanced_commerce_refund_reason::AdvancedCommerceRefundReason;
@@ -12,6 +13,7 @@ use app_store_server_library::models::billing_plan_type::BillingPlanType;
 use app_store_server_library::models::consumption_request_reason::ConsumptionRequestReason;
 use app_store_server_library::models::expiration_intent::ExpirationIntent;
 use app_store_server_library::models::in_app_ownership_type::InAppOwnershipType;
+use app_store_server_library::models::invitation_management::InvitationManagement;
 use app_store_server_library::models::jws_renewal_info_decoded_payload::JWSRenewalInfoDecodedPayload;
 use app_store_server_library::models::jws_transaction_decoded_payload::JWSTransactionDecodedPayload;
 use app_store_server_library::models::notification_type_v2::NotificationTypeV2;
@@ -755,6 +757,29 @@ fn test_decoded_payloads_transaction_decoding() {
                     .total_billing_periods
                     .expect("Expect total_billing_periods")
             );
+
+            let multi_seat_info = transaction
+                .multi_seat_info
+                .as_ref()
+                .expect("Expect multi_seat_info");
+            assert_eq!(
+                Some(InvitationManagement::Developer),
+                multi_seat_info.invitation_management
+            );
+            let price_tiers = multi_seat_info
+                .price_tiers
+                .as_ref()
+                .expect("Expect price_tiers");
+            assert_eq!(2, price_tiers.len());
+            assert_eq!(Some(9990), price_tiers[0].price);
+            assert_eq!(Some(3), price_tiers[0].quantity);
+            assert_eq!(Some(7990), price_tiers[1].price);
+            assert_eq!(Some(2), price_tiers[1].quantity);
+            assert_eq!(Some(1), multi_seat_info.revoked_seat_quantity);
+            assert_eq!(
+                Some(AdditionalTransactionReason::SeatAddition),
+                transaction.additional_transaction_reason
+            );
         }
         Err(err) => panic!("Failed to verify and decode signed transaction: {:?}", err),
     }
@@ -1036,6 +1061,18 @@ fn test_decoded_payloads_renewal_info_decoding() {
                     .renewal_billing_plan_type
                     .expect("Expect renewal_billing_plan_type")
             );
+
+            let renewal_price_tiers = renewal_info
+                .multi_seat_info
+                .as_ref()
+                .and_then(|info| info.renewal_price_tiers.as_ref())
+                .expect("Expect renewal_price_tiers");
+            assert_eq!(2, renewal_price_tiers.len());
+            assert_eq!(Some(9990), renewal_price_tiers[0].price);
+            assert_eq!(Some(3), renewal_price_tiers[0].quantity);
+            assert_eq!(Some(7990), renewal_price_tiers[1].price);
+            assert_eq!(Some(1), renewal_price_tiers[1].quantity);
+            assert_eq!(Some(4), renewal_info.renewal_quantity);
         }
         Err(err) => panic!("Failed to verify and decode renewal info: {:?}", err),
     }

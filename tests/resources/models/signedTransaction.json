@@ -62,5 +62,20 @@
     "commitmentExpiresDate": 1698150000000,
     "commitmentPrice": 119880,
     "totalBillingPeriods": 12
-  }
+  },
+  "multiSeatInfo": {
+    "invitationManagement": "DEVELOPER",
+    "priceTiers": [
+      {
+        "price": 9990,
+        "quantity": 3
+      },
+      {
+        "price": 7990,
+        "quantity": 2
+      }
+    ],
+    "revokedSeatQuantity": 1
+  },
+  "additionalTransactionReason": "SEAT_ADDITION"
 }

@@ -1,0 +1,4 @@
+{
+  "errorCode": 4000273,
+  "errorMessage": "Invalid request. The transaction doesn't represent a developer-managed group subscription."
+}

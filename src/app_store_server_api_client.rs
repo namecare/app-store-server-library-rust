@@ -10,7 +10,10 @@ use crate::api_client::error::{ApiClientError, ConfigurationError};
 use crate::api_client::transport::Transport;
 use crate::models::app_store_environment::Environment;
 use crate::models::app_transaction_info_response::AppTransactionInfoResponse;
+use crate::models::associate_seat_request::AssociateSeatRequest;
 use crate::models::check_test_notification_response::CheckTestNotificationResponse;
+use crate::models::claim_seat_request::ClaimSeatRequest;
+use crate::models::claim_seat_response::ClaimSeatResponse;
 use crate::models::consumption_request::ConsumptionRequest;
 use crate::models::consumption_request_v1::ConsumptionRequestV1;
 use crate::models::default_configuration_request::DefaultConfigurationRequest;
@@ -21,6 +24,7 @@ use crate::models::get_customer_groups_response::GetCustomerGroupsResponse;
 use crate::models::get_group_members_response::GetGroupMembersResponse;
 use crate::models::get_image_list_response::GetImageListResponse;
 use crate::models::get_message_list_response::GetMessageListResponse;
+use crate::models::get_seat_info_response::GetSeatInfoResponse;
 use crate::models::history_response::HistoryResponse;
 use crate::models::image_size::ImageSize;
 use crate::models::mass_extend_renewal_date_request::MassExtendRenewalDateRequest;
@@ -1078,6 +1082,118 @@ impl<T: Transport> AppStoreServerApiClient<T> {
         self.request::<GetGroupMembersResponse, ()>(&path, Method::GET, None)
             .await
     }
+
+    /// Get the seat counts and the seat claims of a group subscription that uses developer-hosted invitations.
+    ///
+    /// Available only in the sandbox environment. Call it only for an active group subscription whose
+    /// `invitation_management` is `InvitationManagement::Developer`.
+    ///
+    /// [Get Seat Info](https://developer.apple.com/documentation/appstoreserverapi/get-seat-info)
+    ///
+    /// # Arguments
+    ///
+    /// * `original_transaction_id` - The original transaction identifier of the group purchaser’s subscription.
+    ///
+    /// # Returns
+    ///
+    /// A response that contains the total and available seat counts, and the identifiers of the active seat claims.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn get_seat_info(
+        &self,
+        original_transaction_id: &str,
+    ) -> Result<GetSeatInfoResponse, AppStoreServerApiClientError> {
+        let path = format!("/groups/v1/transactions/{}/seats", original_transaction_id);
+        self.request::<GetSeatInfoResponse, ()>(&path, Method::GET, None)
+            .await
+    }
+
+    /// Claim a seat for a customer in a group subscription that uses developer-hosted invitations.
+    ///
+    /// Available only in the sandbox environment. Retrying with the same `request_identifier` returns the
+    /// original `seat_claim_id` instead of claiming another seat.
+    ///
+    /// [Claim Seat](https://developer.apple.com/documentation/appstoreserverapi/claim-seat)
+    ///
+    /// # Arguments
+    ///
+    /// * `original_transaction_id` - The original transaction identifier of the group purchaser’s subscription.
+    /// * `claim_seat_request` - The request identifier, and optionally the app transaction identifier of the customer who occupies the seat.
+    ///
+    /// # Returns
+    ///
+    /// A response that contains the identifier of the seat claim.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn claim_seat(
+        &self,
+        original_transaction_id: &str,
+        claim_seat_request: &ClaimSeatRequest,
+    ) -> Result<ClaimSeatResponse, AppStoreServerApiClientError> {
+        let path = format!("/groups/v1/transactions/{}/seats", original_transaction_id);
+        self.request(&path, Method::POST, Some(claim_seat_request))
+            .await
+    }
+
+    /// Release a claimed seat in a group subscription that uses developer-hosted invitations.
+    ///
+    /// Available only in the sandbox environment.
+    ///
+    /// [Unclaim Seat](https://developer.apple.com/documentation/appstoreserverapi/unclaim-seat)
+    ///
+    /// # Arguments
+    ///
+    /// * `original_transaction_id` - The original transaction identifier of the group purchaser’s subscription.
+    /// * `seat_claim_id` - The identifier of the seat claim, which [`Self::claim_seat`] returns.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn unclaim_seat(
+        &self,
+        original_transaction_id: &str,
+        seat_claim_id: Uuid,
+    ) -> Result<(), AppStoreServerApiClientError> {
+        let path = format!(
+            "/groups/v1/transactions/{}/seats/{}",
+            original_transaction_id, seat_claim_id
+        );
+        self.request_no_body::<()>(&path, Method::DELETE, None)
+            .await
+    }
+
+    /// Associate a customer with a claimed seat in a group subscription that uses developer-hosted invitations.
+    ///
+    /// Available only in the sandbox environment. Associating a customer with a seat doesn’t grant them access.
+    ///
+    /// [Associate Seat](https://developer.apple.com/documentation/appstoreserverapi/associate-seat)
+    ///
+    /// # Arguments
+    ///
+    /// * `original_transaction_id` - The original transaction identifier of the group purchaser’s subscription.
+    /// * `seat_claim_id` - The identifier of the seat claim, which [`Self::claim_seat`] returns.
+    /// * `associate_seat_request` - The app transaction identifier of the customer who occupies the seat.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn associate_seat(
+        &self,
+        original_transaction_id: &str,
+        seat_claim_id: Uuid,
+        associate_seat_request: &AssociateSeatRequest,
+    ) -> Result<(), AppStoreServerApiClientError> {
+        let path = format!(
+            "/groups/v1/transactions/{}/seats/{}/associate",
+            original_transaction_id, seat_claim_id
+        );
+        self.request_no_body(&path, Method::POST, Some(associate_seat_request))
+            .await
+    }
 }
 
 /// Represents the version of the Get Transaction History endpoint to use.
@@ -1365,6 +1481,21 @@ pub enum ApiErrorCode {
     /// [InvalidAssignedTransactionNotSupportedError](https://developer.apple.com/documentation/appstoreserverapi/invalidassignedtransactionnotsupportederror)
     InvalidAssignedTransactionNotSupported = 4000227,
 
+    /// An error that indicates the group subscription endpoint doesn’t support the transaction identifier of a bundle.
+    ///
+    /// [BundleTransactionIdNotSupportedError](https://developer.apple.com/documentation/appstoreserverapi/bundletransactionidnotsupportederror)
+    BundleTransactionIdNotSupported = 4000241,
+
+    /// An error that indicates the subscription has no seats available to claim.
+    ///
+    /// [NoAvailableSeatsError](https://developer.apple.com/documentation/appstoreserverapi/noavailableseatserror)
+    NoAvailableSeats = 4000251,
+
+    /// An error that indicates the transaction isn’t for a subscription that uses developer-hosted invitations.
+    ///
+    /// [TransactionNotDevManagedGroupError](https://developer.apple.com/documentation/appstoreserverapi/transactionnotdevmanagedgrouperror)
+    TransactionNotDevManagedGroup = 4000273,
+
     /// An error that indicates the subscription doesn't qualify for a renewal-date extension due to its subscription state.
     /// [Documentation](https://developer.apple.com/documentation/appstoreserverapi/subscriptionextensionineligibleerror)
     SubscriptionExtensionIneligible = 4030004,
@@ -1411,6 +1542,11 @@ pub enum ApiErrorCode {
     ///
     /// [AssignedSubscriptionExtensionIneligibleError](https://developer.apple.com/documentation/appstoreserverapi/assignedsubscriptionextensionineligibleerror)
     AssignedSubscriptionExtensionIneligible = 4030028,
+
+    /// An error that indicates the subscription isn’t active.
+    ///
+    /// [SubscriptionNotActiveError](https://developer.apple.com/documentation/appstoreserverapi/subscriptionnotactiveerror)
+    SubscriptionNotActive = 4030039,
 
     /// An error that indicates the App Store account wasn’t found.
     /// [Documentation](https://developer.apple.com/documentation/appstoreserverapi/accountnotfounderror)
@@ -1486,6 +1622,16 @@ pub enum ApiErrorCode {
     ///
     /// [GroupNotFoundError](https://developer.apple.com/documentation/appstoreserverapi/groupnotfounderror)
     GroupNotFound = 4040022,
+
+    /// An error that indicates the app transaction identifier wasn’t found.
+    ///
+    /// [AppTransactionIdNotFoundError](https://developer.apple.com/documentation/appstoreserverapi/apptransactionidnotfounderror)
+    AppTransactionIdNotFound = 4040023,
+
+    /// An error that indicates the seat claim identifier wasn’t found.
+    ///
+    /// [SeatClaimIdNotFoundError](https://developer.apple.com/documentation/appstoreserverapi/seatclaimidnotfounderror)
+    SeatClaimIdNotFound = 4040025,
 
     /// An error that indicates the image identifier already exists.
     ///
@@ -1581,6 +1727,9 @@ impl ApiErrorCode {
             4000224 => Self::BadRequestAboveImageRequiresAnImage,
             4000225 => Self::InvalidGroupId,
             4000227 => Self::InvalidAssignedTransactionNotSupported,
+            4000241 => Self::BundleTransactionIdNotSupported,
+            4000251 => Self::NoAvailableSeats,
+            4000273 => Self::TransactionNotDevManagedGroup,
             4030004 => Self::SubscriptionExtensionIneligible,
             4030005 => Self::SubscriptionMaxExtension,
             4030007 => Self::FamilySharedSubscriptionExtensionIneligible,
@@ -1591,6 +1740,7 @@ impl ApiErrorCode {
             4030019 => Self::ImageInUse,
             4030026 => Self::ForbiddenNoPassingTest,
             4030028 => Self::AssignedSubscriptionExtensionIneligible,
+            4030039 => Self::SubscriptionNotActive,
             4040001 => Self::AccountNotFound,
             4040002 => Self::AccountNotFoundRetryable,
             4040003 => Self::AppNotFound,
@@ -1608,6 +1758,8 @@ impl ApiErrorCode {
             4040020 => Self::DefaultMessageNotFound,
             4040021 => Self::RealtimeUrlNotFound,
             4040022 => Self::GroupNotFound,
+            4040023 => Self::AppTransactionIdNotFound,
+            4040025 => Self::SeatClaimIdNotFound,
             4090000 => Self::ImageAlreadyExists,
             4090001 => Self::MessageAlreadyExists,
             4290000 => Self::RateLimitExceeded,

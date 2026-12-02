@@ -14,6 +14,7 @@ use crate::models::offer_type::OfferType;
 use crate::models::price_increase_status::PriceIncreaseStatus;
 use crate::models::renewal_billing_plan_type::RenewalBillingPlanType;
 use crate::models::renewal_commitment_info::RenewalCommitmentInfo;
+use crate::models::renewal_multi_seat_info::RenewalMultiSeatInfo;
 
 /// A decoded payload containing subscription renewal information for an auto-renewable subscription.
 ///
@@ -146,6 +147,16 @@ pub struct JWSRenewalInfoDecodedPayload {
     ///
     /// [commitmentInfo](https://developer.apple.com/documentation/appstoreserverapi/renewalcommitmentinfo)
     pub commitment_info: Option<RenewalCommitmentInfo>,
+
+    /// Information about the seats in the next renewal. This field is present only if the subscription renews as a multiseat purchase.
+    ///
+    /// [RenewalMultiSeatInfo](https://developer.apple.com/documentation/appstoreserverapi/renewalmultiseatinfo)
+    pub multi_seat_info: Option<RenewalMultiSeatInfo>,
+
+    /// The number of seats that renew at the next renewal date.
+    ///
+    /// [renewalQuantity](https://developer.apple.com/documentation/appstoreserverapi/renewalquantity)
+    pub renewal_quantity: Option<i32>,
 }
 
 impl DecodedSignedData for JWSRenewalInfoDecodedPayload {
