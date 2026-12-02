@@ -7,6 +7,7 @@ use uuid::Uuid;
 use crate::models::app_store_environment::Environment;
 use crate::models::decoded_signed_data::DecodedSignedData;
 use crate::models::purchase_platform::PurchasePlatform;
+use crate::models::store_type::StoreType;
 
 /// Information that represents the customer’s purchase of the app, cryptographically signed by the App Store.
 ///
@@ -83,6 +84,12 @@ pub struct AppTransaction {
     /// [original_platform](https://developer.apple.com/documentation/storekit/apptransaction/originalplatform)
     #[serde(rename = "originalPlatform")]
     pub original_platform: Option<PurchasePlatform>,
+
+    /// The store the customer obtained the app from.
+    ///
+    /// [storeType](https://developer.apple.com/documentation/appstoreserverapi/storetype)
+    #[serde(rename = "storeType")]
+    pub store_type: Option<StoreType>,
 }
 
 impl AppTransaction {

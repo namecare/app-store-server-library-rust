@@ -24,6 +24,7 @@ use app_store_server_library::models::renewal_billing_plan_type::RenewalBillingP
 use app_store_server_library::models::revocation_reason::RevocationReason;
 use app_store_server_library::models::revocation_type::RevocationType;
 use app_store_server_library::models::status::Status;
+use app_store_server_library::models::store_type::StoreType;
 use app_store_server_library::models::subtype::Subtype;
 use app_store_server_library::models::transaction_reason::TransactionReason;
 use app_store_server_library::signed_data_verifier::{SignedDataVerifier, SignedDataVerifierError};
@@ -419,6 +420,12 @@ fn test_decoded_payloads_app_transaction_decoding() {
                 app_transaction
                     .original_platform
                     .expect("Expect original_platform")
+            );
+            assert_eq!(
+                StoreType::Consumer,
+                app_transaction
+                    .store_type
+                    .expect("Expect store_type")
             );
         }
         Err(err) => panic!("Failed to verify and decode app transaction: {:?}", err),
