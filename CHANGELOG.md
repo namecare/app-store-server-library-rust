@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Supported API versions
 
 - App Store Server API updated to 1.25.
+- App Store Server Notifications updated to 2.23.
 
 ### Added
 
@@ -23,6 +24,9 @@ All notable changes to this project are documented in this file.
 - Models `AdvancedCommerceBundleItem`, `AdvancedCommerceSeatPriceTier` and `AdvancedCommercePartner`.
 - `bundle_item`, `partners` and `seat_price_tiers` fields on `AdvancedCommerceTransactionItem`; `bundle_item`, `partners` and `seat_renewal_price_tiers` fields on `AdvancedCommerceRenewalItem`.
 - `revoked_seat_quantity` field on `AdvancedCommerceRefund`.
+- `NotificationTypeV2::UnclaimSeats`, the `UnclaimInfo` model and the `unclaim_info` field on `ResponseBodyV2DecodedPayload` for Group Purchases subscriptions with developer-hosted invitations. `SignedDataVerifier::verify_and_decode_notification` reads the bundle ID, app Apple ID and environment from `unclaim_info` for these notifications.
+- `Subtype` variants `IncreaseQuantity` and `DecreaseQuantity` (for `DID_CHANGE_RENEWAL_PREF`) and `Seats` (for `REFUND`).
+- `TokenType::CoreTechnology`.
 
 ### Changed
 

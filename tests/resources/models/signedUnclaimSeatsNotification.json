@@ -1,0 +1,16 @@
+{
+  "notificationType": "UNCLAIM_SEATS",
+  "notificationUUID": "3e7d9a4c-0b6f-4c9b-9a4e-6d2f1c8b5a70",
+  "unclaimInfo": {
+    "appAppleId": 41234,
+    "bundleId": "com.example",
+    "environment": "LocalTesting",
+    "originalTransactionId": "12345",
+    "unclaimSeatIds": [
+      "8a1f3c2e-5b7d-4e9a-b6c4-2d8f0e1a3b5c",
+      "c4e6a8b0-2d4f-4a6c-8e0b-1a3c5e7f9b2d"
+    ]
+  },
+  "version": "2.0",
+  "signedDate": 1698148900000
+}

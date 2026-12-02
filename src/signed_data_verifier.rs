@@ -163,43 +163,7 @@ impl SignedDataVerifier {
     ) -> Result<ResponseBodyV2DecodedPayload, SignedDataVerifierError> {
         let decoded_signed_notification: ResponseBodyV2DecodedPayload = self.decode_signed_object(signed_payload)?;
 
-        let bundle_id;
-        let app_apple_id;
-        let environment;
-
-        if let Some(data) = &decoded_signed_notification.data {
-            bundle_id = data.bundle_id.clone();
-            app_apple_id = data.app_apple_id;
-            environment = data.environment.clone();
-        } else if let Some(summary) = &decoded_signed_notification.summary {
-            bundle_id = summary.bundle_id.clone();
-            app_apple_id = summary.app_apple_id;
-            environment = summary.environment.clone();
-        } else if let Some(external_purchase_token) = &decoded_signed_notification.external_purchase_token {
-            bundle_id = external_purchase_token
-                .bundle_id
-                .clone();
-            app_apple_id = external_purchase_token.app_apple_id;
-
-            if let Some(external_purchase_id) = &external_purchase_token.external_purchase_id {
-                if external_purchase_id.starts_with("SANDBOX") {
-                    environment = Some(Environment::Sandbox)
-                } else {
-                    environment = Some(Environment::Production)
-                }
-            } else {
-                environment = Some(Environment::Production)
-            }
-        } else if let Some(app_data) = &decoded_signed_notification.app_data {
-            bundle_id = app_data.bundle_id.clone();
-            app_apple_id = app_data.app_apple_id;
-            environment = app_data.environment.clone();
-        } else {
-            bundle_id = None;
-            app_apple_id = None;
-            environment = None;
-        }
-
+        let (bundle_id, app_apple_id, environment) = notification_app_identity(&decoded_signed_notification);
         self.verify_notification_app_identifier_and_environment(bundle_id, app_apple_id, environment)?;
 
         Ok(decoded_signed_notification)
@@ -366,6 +330,55 @@ impl SignedDataVerifier {
     }
 }
 
+/// The bundle ID, app Apple ID and environment that a notification payload names,
+/// read from whichever of its mutually exclusive payload objects is present.
+fn notification_app_identity(
+    payload: &ResponseBodyV2DecodedPayload,
+) -> (Option<String>, Option<i64>, Option<Environment>) {
+    let bundle_id;
+    let app_apple_id;
+    let environment;
+
+    if let Some(data) = &payload.data {
+        bundle_id = data.bundle_id.clone();
+        app_apple_id = data.app_apple_id;
+        environment = data.environment.clone();
+    } else if let Some(summary) = &payload.summary {
+        bundle_id = summary.bundle_id.clone();
+        app_apple_id = summary.app_apple_id;
+        environment = summary.environment.clone();
+    } else if let Some(external_purchase_token) = &payload.external_purchase_token {
+        bundle_id = external_purchase_token
+            .bundle_id
+            .clone();
+        app_apple_id = external_purchase_token.app_apple_id;
+
+        if let Some(external_purchase_id) = &external_purchase_token.external_purchase_id {
+            if external_purchase_id.starts_with("SANDBOX") {
+                environment = Some(Environment::Sandbox)
+            } else {
+                environment = Some(Environment::Production)
+            }
+        } else {
+            environment = Some(Environment::Production)
+        }
+    } else if let Some(app_data) = &payload.app_data {
+        bundle_id = app_data.bundle_id.clone();
+        app_apple_id = app_data.app_apple_id;
+        environment = app_data.environment.clone();
+    } else if let Some(unclaim_info) = &payload.unclaim_info {
+        bundle_id = unclaim_info.bundle_id.clone();
+        app_apple_id = unclaim_info.app_apple_id;
+        environment = unclaim_info.environment.clone();
+    } else {
+        bundle_id = None;
+        app_apple_id = None;
+        environment = None;
+    }
+
+    (bundle_id, app_apple_id, environment)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -398,5 +411,42 @@ mod tests {
                 InvalidChainLength
             ))
         ));
+    }
+
+    #[test]
+    fn test_notification_app_identity_reads_unclaim_info() {
+        let payload: ResponseBodyV2DecodedPayload = serde_json::from_str(
+            r#"{
+                "notificationType": "UNCLAIM_SEATS",
+                "unclaimInfo": {
+                    "appAppleId": 1234,
+                    "bundleId": "com.example",
+                    "environment": "Sandbox",
+                    "originalTransactionId": "12345",
+                    "unclaimSeatIds": ["8a1f3c2e-5b7d-4e9a-b6c4-2d8f0e1a3b5c"]
+                },
+                "version": "2.0",
+                "signedDate": 1735718400000
+            }"#,
+        )
+        .expect("valid payload");
+
+        let (bundle_id, app_apple_id, environment) = notification_app_identity(&payload);
+
+        assert_eq!(Some("com.example".to_string()), bundle_id);
+        assert_eq!(Some(1234), app_apple_id);
+        assert_eq!(Some(Environment::Sandbox), environment);
+
+        let verifier = SignedDataVerifier::new(
+            vec![Vec::new()],
+            Environment::Sandbox,
+            "com.example".into(),
+            Some(1234),
+            false,
+        )
+        .expect("valid config");
+        assert!(verifier
+            .verify_notification_app_identifier_and_environment(bundle_id, app_apple_id, environment)
+            .is_ok());
     }
 }

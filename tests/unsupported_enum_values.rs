@@ -16,6 +16,7 @@ use app_store_server_library::models::role::Role;
 use app_store_server_library::models::status::Status;
 use app_store_server_library::models::store_type::StoreType;
 use app_store_server_library::models::subtype::Subtype;
+use app_store_server_library::models::token_type::TokenType;
 
 // ---------------------------------------------------------------------------
 // String-backed enumerations
@@ -274,4 +275,36 @@ fn unknown_invitation_management_does_not_discard_the_rest_of_the_transaction() 
     );
     assert_eq!(info.revoked_seat_quantity, Some(1));
     assert_eq!(transaction.quantity, Some(3));
+}
+
+// ---------------------------------------------------------------------------
+// App Store Server Notifications multiseat and token-type values
+// ---------------------------------------------------------------------------
+
+#[test]
+fn notification_multiseat_enum_values_decode_and_round_trip() {
+    let cases = [
+        ("\"INCREASE_QUANTITY\"", Subtype::IncreaseQuantity),
+        ("\"DECREASE_QUANTITY\"", Subtype::DecreaseQuantity),
+        ("\"SEATS\"", Subtype::Seats),
+    ];
+    for (wire, expected) in cases {
+        let subtype: Subtype = serde_json::from_str(wire).expect("must decode");
+        assert_eq!(subtype, expected);
+        assert_eq!(
+            serde_json::to_string(&subtype).expect("must serialize"),
+            wire
+        );
+    }
+
+    let notification_type: NotificationTypeV2 = serde_json::from_str("\"UNCLAIM_SEATS\"").expect("must decode");
+    assert_eq!(notification_type, NotificationTypeV2::UnclaimSeats);
+    assert_eq!(notification_type.raw_value(), "UNCLAIM_SEATS");
+
+    let token_type: TokenType = serde_json::from_str("\"CORE_TECHNOLOGY\"").expect("must decode");
+    assert_eq!(token_type, TokenType::CoreTechnology);
+    assert_eq!(
+        serde_json::to_string(&token_type).expect("must serialize"),
+        "\"CORE_TECHNOLOGY\""
+    );
 }

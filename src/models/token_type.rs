@@ -15,6 +15,10 @@ pub enum TokenType {
     #[serde(rename = "SERVICES")]
     Services,
 
+    /// A token type an app receives from the MarketplaceKit `token(for:)` API.
+    #[serde(rename = "CORE_TECHNOLOGY")]
+    CoreTechnology,
+
     /// A value the App Store sent that this version of the
     /// library does not support, preserved as received.
     #[serde(untagged)]
