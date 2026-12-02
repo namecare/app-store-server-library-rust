@@ -12,7 +12,7 @@ const MAXIMUM_ALT_TEXT_LENGTH: usize = 150;
 pub struct BulletPoint {
     /// The text of the individual bullet point.
     ///
-    /// [text](https://developer.apple.com/documentation/retentionmessaging/text)
+    /// [bulletPointText](https://developer.apple.com/documentation/retentionmessaging/bulletpointtext)
     pub text: String,
 
     /// The identifier of the image to use as the bullet point.

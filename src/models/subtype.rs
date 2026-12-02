@@ -43,24 +43,10 @@ pub enum Subtype {
     ActiveTokenReminder,
     #[serde(rename = "CREATED")]
     Created,
-    /// Applies to the `DID_CHANGE_RENEWAL_PREF` notification type. The group purchaser of a
-    /// multiseat purchase added seats; the App Store creates an additional transaction for them.
-    ///
-    /// [INCREASE_QUANTITY](https://developer.apple.com/documentation/appstoreservernotifications/subtype)
     #[serde(rename = "INCREASE_QUANTITY")]
     IncreaseQuantity,
-    /// Applies to the `DID_CHANGE_RENEWAL_PREF` notification type. The group purchaser of a
-    /// multiseat purchase reduced the number of seats that renew, or undid all or part of an
-    /// earlier reduction. Read the renewing seat count from `renewalQuantity`.
-    ///
-    /// [DECREASE_QUANTITY](https://developer.apple.com/documentation/appstoreservernotifications/subtype)
     #[serde(rename = "DECREASE_QUANTITY")]
     DecreaseQuantity,
-    /// Applies to the `REFUND` notification type. The App Store refunded some of the seats of a
-    /// multiseat purchase; the transaction remains valid for its remaining seats.
-    /// See `revokedSeatQuantity` for the number of revoked seats.
-    ///
-    /// [SEATS](https://developer.apple.com/documentation/appstoreservernotifications/subtype)
     #[serde(rename = "SEATS")]
     Seats,
 

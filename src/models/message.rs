@@ -6,7 +6,9 @@ use uuid::Uuid;
 /// [message](https://developer.apple.com/documentation/retentionmessaging/message)
 #[derive(Debug, Clone, Deserialize, Serialize, Hash, PartialEq, Eq)]
 pub struct Message {
-    /// The identifier of the message to display to the customer.
+    /// The identifier of the message to display to the customer. This can be the
+    /// identifier of a message you uploaded with Upload Message, or of a retention
+    /// message you configured in App Store Connect.
     ///
     /// [messageIdentifier](https://developer.apple.com/documentation/retentionmessaging/messageidentifier)
     #[serde(rename = "messageIdentifier")]

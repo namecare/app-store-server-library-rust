@@ -33,7 +33,7 @@ fn header_position_round_trips_both_values() {
 }
 
 #[test]
-fn image_size_round_trips_both_values() {
+fn image_size_round_trips_all_values() {
     assert_eq!(
         serde_json::from_str::<ImageSize>("\"FULL_SIZE\"").unwrap(),
         ImageSize::FullSize
@@ -43,9 +43,18 @@ fn image_size_round_trips_both_values() {
         ImageSize::BulletPoint
     );
     assert_eq!(
+        serde_json::from_str::<ImageSize>("\"UNIVERSAL_ASSET\"").unwrap(),
+        ImageSize::UniversalAsset
+    );
+    assert_eq!(
         serde_json::to_string(&ImageSize::FullSize).unwrap(),
         "\"FULL_SIZE\""
     );
+    assert_eq!(
+        serde_json::to_string(&ImageSize::UniversalAsset).unwrap(),
+        "\"UNIVERSAL_ASSET\""
+    );
+    assert_eq!(ImageSize::UniversalAsset.raw_value(), "UNIVERSAL_ASSET");
 }
 
 #[test]

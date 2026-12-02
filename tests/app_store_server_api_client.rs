@@ -2482,6 +2482,13 @@ async fn test_seat_management_errors() {
             "Invalid request. Bundle transaction ids aren't supported by this endpoint.",
         ),
         (
+            "tests/resources/models/badRequestInvalidTextFieldError.json",
+            StatusCode::BAD_REQUEST,
+            ApiErrorCode::BadRequestInvalidTextField,
+            4000250,
+            "Invalid request. A text field is invalid.",
+        ),
+        (
             "tests/resources/models/noAvailableSeatsError.json",
             StatusCode::BAD_REQUEST,
             ApiErrorCode::NoAvailableSeats,

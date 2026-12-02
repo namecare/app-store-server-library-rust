@@ -30,7 +30,7 @@ pub struct UploadMessageRequestBody {
 
     /// The bulleted list to display as part of the retention message.
     ///
-    /// [bulletPoints](https://developer.apple.com/documentation/retentionmessaging/bulletpoints)
+    /// [BulletPoint](https://developer.apple.com/documentation/retentionmessaging/bulletpoint)
     #[serde(rename = "bulletPoints")]
     pub bullet_points: Option<Vec<BulletPoint>>,
 
