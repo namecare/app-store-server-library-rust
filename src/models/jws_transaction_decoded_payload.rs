@@ -76,7 +76,8 @@ pub struct JWSTransactionDecodedPayload {
     #[serde_as(as = "Option<TimestampMilliSeconds<String, Flexible>>")]
     pub expires_date: Option<DateTime<Utc>>,
 
-    /// The number of consumable products purchased.
+    /// The number of consumable products purchased, or the number of seats for a
+    /// subscription that a customer buys as a multiseat purchase.
     ///
     /// [quantity](https://developer.apple.com/documentation/appstoreserverapi/quantity)
     pub quantity: Option<i32>,

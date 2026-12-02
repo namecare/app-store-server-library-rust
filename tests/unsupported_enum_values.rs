@@ -1,13 +1,18 @@
 //! Decoding must survive enumeration values Apple adds.
 
 use app_store_server_library::models::auto_renew_status::AutoRenewStatus;
+use app_store_server_library::models::group_type::GroupType;
+use app_store_server_library::models::in_app_ownership_type::InAppOwnershipType;
 use app_store_server_library::models::jws_renewal_info_decoded_payload::JWSRenewalInfoDecodedPayload;
 use app_store_server_library::models::jws_transaction_decoded_payload::JWSTransactionDecodedPayload;
 use app_store_server_library::models::notification_type_v2::NotificationTypeV2;
 use app_store_server_library::models::offer_type::OfferType;
 use app_store_server_library::models::product_type::ProductType;
 use app_store_server_library::models::response_body_v2_decoded_payload::ResponseBodyV2DecodedPayload;
+use app_store_server_library::models::revocation_type::RevocationType;
+use app_store_server_library::models::role::Role;
 use app_store_server_library::models::status::Status;
+use app_store_server_library::models::store_type::StoreType;
 use app_store_server_library::models::subtype::Subtype;
 
 // ---------------------------------------------------------------------------
@@ -177,4 +182,35 @@ fn unknown_integer_value_does_not_discard_the_rest_of_the_renewal_info() {
         Some("com.example.product")
     );
     assert_eq!(renewal.currency.as_deref(), Some("USD"));
+}
+
+// ---------------------------------------------------------------------------
+// App Store Server API 1.22 values
+// ---------------------------------------------------------------------------
+
+#[test]
+fn multiseat_enum_values_decode_and_round_trip() {
+    let ownership: InAppOwnershipType = serde_json::from_str("\"ASSIGNED\"").expect("must decode");
+    assert_eq!(ownership, InAppOwnershipType::Assigned);
+    assert_eq!(ownership.raw_value(), "ASSIGNED");
+
+    let revocation: RevocationType = serde_json::from_str("\"ASSIGNMENT_REVOKE\"").expect("must decode");
+    assert_eq!(revocation, RevocationType::AssignmentRevoke);
+    assert_eq!(
+        serde_json::to_string(&revocation).expect("must serialize"),
+        "\"ASSIGNMENT_REVOKE\""
+    );
+
+    let store_type: StoreType = serde_json::from_str("\"CONSUMER\"").expect("must decode");
+    assert_eq!(store_type, StoreType::Consumer);
+
+    let group_type: GroupType = serde_json::from_str("\"ORGANIZATION\"").expect("must decode");
+    assert_eq!(group_type, GroupType::Organization);
+    let group_type: GroupType = serde_json::from_str("\"FAMILY\"").expect("must decode leniently");
+    assert_eq!(group_type, GroupType::NotSupported("FAMILY".to_string()));
+
+    let role: Role = serde_json::from_str("\"ADMIN\"").expect("must decode");
+    assert_eq!(role, Role::Admin);
+    let role: Role = serde_json::from_str("\"NONE\"").expect("must decode");
+    assert_eq!(role, Role::None);
 }

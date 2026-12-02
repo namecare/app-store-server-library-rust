@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Supported API versions
+
+- App Store Server API updated to 1.22.
+
+### Added
+
+- `AppStoreServerApiClient::get_customer_groups` ([Get Customer Groups](https://developer.apple.com/documentation/appstoreserverapi/get-customer-groups)) and `AppStoreServerApiClient::get_group_members` ([Get Group Members](https://developer.apple.com/documentation/appstoreserverapi/get-group-members)) for multiseat purchases. Sandbox only.
+- Models `GetCustomerGroupsResponse`, `GetGroupMembersResponse`, `GroupEntry`, `GroupMemberEntry`, `RoleEntry`, `GroupType` and `Role`.
+- `StoreType` and the `store_type` field on `AppTransaction`.
+- `InAppOwnershipType::Assigned` and `RevocationType::AssignmentRevoke`.
+- `ApiErrorCode` variants `GroupNotFound` (4040022), `InvalidGroupId` (4000225), `InvalidLimit` (4000004), `InvalidAssignedTransactionNotSupported` (4000227) and `AssignedSubscriptionExtensionIneligible` (4030028).
+
+### Changed
+
+- `JWSTransactionDecodedPayload::quantity` docs now note that it also reports the number of seats for a multiseat subscription purchase.
+
 ## [6.0.2]
 
 ### Changed

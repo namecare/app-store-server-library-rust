@@ -19,6 +19,7 @@ use app_store_server_library::models::delivery_status::DeliveryStatus;
 use app_store_server_library::models::delivery_status_v1::DeliveryStatusV1;
 use app_store_server_library::models::extend_reason_code::ExtendReasonCode;
 use app_store_server_library::models::extend_renewal_date_request::ExtendRenewalDateRequest;
+use app_store_server_library::models::group_type::GroupType;
 use app_store_server_library::models::header_position::HeaderPosition;
 use app_store_server_library::models::image_size::ImageSize;
 use app_store_server_library::models::image_state::ImageState;
@@ -39,6 +40,7 @@ use app_store_server_library::models::play_time::PlayTime;
 use app_store_server_library::models::realtime_url_request::RealtimeUrlRequest;
 use app_store_server_library::models::refund_preference::RefundPreference;
 use app_store_server_library::models::refund_preference_v1::RefundPreferenceV1;
+use app_store_server_library::models::role::Role;
 use app_store_server_library::models::send_attempt_item::SendAttemptItem;
 use app_store_server_library::models::send_attempt_result::SendAttemptResult;
 use app_store_server_library::models::status::Status;
@@ -2111,6 +2113,213 @@ async fn test_get_performance_test_results() {
         .expect("Expect failures");
     assert_eq!(Some(&1), failures.get(&SendAttemptResult::TimedOut));
     assert_eq!(Some(&1), failures.get(&SendAttemptResult::NoResponse));
+}
+
+#[tokio::test]
+async fn test_customer_groups() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/getCustomerGroupsResponse.json",
+        StatusCode::OK,
+        Some(Box::new(|req, body| {
+            assert_eq!(&Method::GET, req.method());
+            assert_eq!(
+                "https://local-testing-base-url/groups/v1/currentGroups/1234",
+                req.uri().to_string()
+            );
+            assert!(body.is_empty(), "GET request should have empty body");
+        })),
+    );
+
+    let response = client
+        .get_customer_groups("1234")
+        .await
+        .unwrap();
+    let groups = response.groups.expect("Expect groups");
+    assert_eq!(2, groups.len());
+
+    assert_eq!(Some("900000000000000000"), groups[0].group_id.as_deref());
+    assert_eq!(Some(GroupType::Organization), groups[0].group_type);
+    let roles = groups[0]
+        .roles
+        .as_ref()
+        .expect("Expect roles");
+    assert_eq!(2, roles.len());
+    assert_eq!(
+        Some("example.productId.one"),
+        roles[0].product_id.as_deref()
+    );
+    assert_eq!(Some(Role::Admin), roles[0].role);
+    assert_eq!(
+        Some("example.productId.two"),
+        roles[1].product_id.as_deref()
+    );
+    assert_eq!(Some(Role::None), roles[1].role);
+
+    assert_eq!(Some("900000000000000001"), groups[1].group_id.as_deref());
+    assert_eq!(Some(GroupType::Consumer), groups[1].group_type);
+    assert!(groups[1].roles.is_none());
+}
+
+#[tokio::test]
+async fn test_customer_groups_transaction_id_not_found() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/transactionIdNotFoundError.json",
+        StatusCode::NOT_FOUND,
+        None,
+    );
+
+    let err = client
+        .get_customer_groups("not_found_id")
+        .await
+        .unwrap_err();
+    assert_eq!(404, err.status());
+    assert_eq!(ApiErrorCode::TransactionIdNotFound, err.api_error());
+}
+
+#[tokio::test]
+async fn test_group_members() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/getGroupMembersResponse.json",
+        StatusCode::OK,
+        Some(Box::new(|req, body| {
+            assert_eq!(&Method::GET, req.method());
+            assert_eq!(
+                "https://local-testing-base-url/groups/v1/group/900000000000000000?paginationToken=a%2Fb%3Dc&limit=50",
+                req.uri().to_string()
+            );
+            assert!(body.is_empty(), "GET request should have empty body");
+        })),
+    );
+
+    let response = client
+        .get_group_members("900000000000000000", Some("a/b=c"), Some(50))
+        .await
+        .unwrap();
+    let members = response
+        .members
+        .expect("Expect members");
+    assert_eq!(2, members.len());
+    assert_eq!(
+        Some("700000000000000000"),
+        members[0].app_transaction_id.as_deref()
+    );
+    assert_eq!(
+        Some("700000000000000001"),
+        members[1].app_transaction_id.as_deref()
+    );
+    assert_eq!(
+        Some("next_page_token"),
+        response.pagination_token.as_deref()
+    );
+    assert_eq!(Some(true), response.has_more);
+}
+
+#[tokio::test]
+async fn test_group_members_without_query() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/getGroupMembersResponse.json",
+        StatusCode::OK,
+        Some(Box::new(|req, _body| {
+            assert_eq!(
+                "https://local-testing-base-url/groups/v1/group/900000000000000000",
+                req.uri().to_string()
+            );
+        })),
+    );
+
+    assert!(client
+        .get_group_members("900000000000000000", None, None)
+        .await
+        .is_ok());
+}
+
+#[tokio::test]
+async fn test_group_members_errors() {
+    let cases = [
+        (
+            "tests/resources/models/groupNotFoundError.json",
+            StatusCode::NOT_FOUND,
+            ApiErrorCode::GroupNotFound,
+            4040022,
+            "Group not found.",
+        ),
+        (
+            "tests/resources/models/invalidGroupIdError.json",
+            StatusCode::BAD_REQUEST,
+            ApiErrorCode::InvalidGroupId,
+            4000225,
+            "Invalid request. The group ID is invalid.",
+        ),
+        (
+            "tests/resources/models/invalidLimitError.json",
+            StatusCode::BAD_REQUEST,
+            ApiErrorCode::InvalidLimit,
+            4000004,
+            "Invalid request limit.",
+        ),
+    ];
+
+    for (path, status, code, raw, message) in cases {
+        let client = app_store_server_api_client_with_body_from_file(path, status, None);
+        let err = client
+            .get_group_members("1", None, Some(101))
+            .await
+            .unwrap_err();
+        assert_eq!(status.as_u16(), err.status());
+        assert_eq!(code, err.api_error());
+        assert_eq!(Some(raw), err.raw_code());
+        assert_eq!(Some(message), err.message());
+    }
+}
+
+#[tokio::test]
+async fn test_set_app_account_token_assigned_transaction_not_supported() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/invalidAssignedTransactionNotSupportedError.json",
+        StatusCode::BAD_REQUEST,
+        None,
+    );
+
+    let request = UpdateAppAccountTokenRequest::new(Uuid::parse_str("7389a31a-fb6d-4569-a2a6-db7d85d84813").unwrap());
+    let err = client
+        .set_app_account_token("49571273", &request)
+        .await
+        .unwrap_err();
+    assert_eq!(400, err.status());
+    assert_eq!(
+        ApiErrorCode::InvalidAssignedTransactionNotSupported,
+        err.api_error()
+    );
+    assert_eq!(Some(4000227), err.raw_code());
+}
+
+#[tokio::test]
+async fn test_extend_subscription_renewal_date_assigned_ineligible() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/assignedSubscriptionExtensionIneligibleError.json",
+        StatusCode::FORBIDDEN,
+        None,
+    );
+
+    let request = ExtendRenewalDateRequest {
+        extend_by_days: 45,
+        extend_reason_code: ExtendReasonCode::CustomerSatisfaction,
+        request_identifier: "fdf964a4-233b-486c-aac1-97d8d52688ac".to_string(),
+    };
+    let err = client
+        .extend_subscription_renewal_date("4124214", &request)
+        .await
+        .unwrap_err();
+    assert_eq!(403, err.status());
+    assert_eq!(
+        ApiErrorCode::AssignedSubscriptionExtensionIneligible,
+        err.api_error()
+    );
+    assert_eq!(Some(4030028), err.raw_code());
+    assert_eq!(
+        Some("Assigned subscriptions can't get a renewal date extension."),
+        err.message()
+    );
 }
 
 fn app_store_server_api_client_with_body_from_file(

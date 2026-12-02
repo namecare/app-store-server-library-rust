@@ -17,6 +17,8 @@ use crate::models::default_configuration_request::DefaultConfigurationRequest;
 use crate::models::default_configuration_response::DefaultConfigurationResponse;
 use crate::models::extend_renewal_date_request::ExtendRenewalDateRequest;
 use crate::models::extend_renewal_date_response::ExtendRenewalDateResponse;
+use crate::models::get_customer_groups_response::GetCustomerGroupsResponse;
+use crate::models::get_group_members_response::GetGroupMembersResponse;
 use crate::models::get_image_list_response::GetImageListResponse;
 use crate::models::get_message_list_response::GetMessageListResponse;
 use crate::models::history_response::HistoryResponse;
@@ -1004,6 +1006,78 @@ impl<T: Transport> AppStoreServerApiClient<T> {
         self.request::<PerformanceTestResultResponse, ()>(&path, Method::GET, None)
             .await
     }
+
+    /// Get the groups that a customer belongs to, and their role in each group.
+    ///
+    /// Available only in the sandbox environment. In production, only groups with a
+    /// `GroupType::Organization` are returned.
+    ///
+    /// [Get Customer Groups](https://developer.apple.com/documentation/appstoreserverapi/get-customer-groups)
+    ///
+    /// # Arguments
+    ///
+    /// * `transaction_id` - Any transaction identifier that belongs to the customer for your app.
+    ///
+    /// # Returns
+    ///
+    /// A response that contains the groups the customer belongs to. The `groups` array is empty
+    /// if the customer doesn't belong to any group.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn get_customer_groups(
+        &self,
+        transaction_id: &str,
+    ) -> Result<GetCustomerGroupsResponse, AppStoreServerApiClientError> {
+        let path = format!("/groups/v1/currentGroups/{}", transaction_id);
+        self.request::<GetCustomerGroupsResponse, ()>(&path, Method::GET, None)
+            .await
+    }
+
+    /// Get a paginated list of the customers that belong to a group.
+    ///
+    /// Available only in the sandbox environment.
+    ///
+    /// [Get Group Members](https://developer.apple.com/documentation/appstoreserverapi/get-group-members)
+    ///
+    /// # Arguments
+    ///
+    /// * `group_id` - The identifier of the group, as returned by [`Self::get_customer_groups`].
+    /// * `pagination_token` - The `pagination_token` from a previous response, to get the next set of members.
+    /// * `limit` - The maximum number of members to return. The maximum value is `100`.
+    ///
+    /// # Returns
+    ///
+    /// A response that contains a page of the group's members.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `APIError` if the request could not be processed.
+    pub async fn get_group_members(
+        &self,
+        group_id: &str,
+        pagination_token: Option<&str>,
+        limit: Option<u32>,
+    ) -> Result<GetGroupMembersResponse, AppStoreServerApiClientError> {
+        let mut path = format!("/groups/v1/group/{}", group_id);
+        let mut query_strings: Vec<String> = vec![];
+        if let Some(token) = pagination_token {
+            query_strings.push(format!(
+                "paginationToken={}",
+                percent_encode_query_value(token)
+            ));
+        }
+        if let Some(limit) = limit {
+            query_strings.push(format!("limit={}", limit));
+        }
+        if !query_strings.is_empty() {
+            path.push('?');
+            path.push_str(&query_strings.join("&"));
+        }
+        self.request::<GetGroupMembersResponse, ()>(&path, Method::GET, None)
+            .await
+    }
 }
 
 /// Represents the version of the Get Transaction History endpoint to use.
@@ -1036,6 +1110,11 @@ pub enum ApiErrorCode {
     /// An error that indicates an invalid app identifier.
     /// [Documentation](https://developer.apple.com/documentation/appstoreserverapi/invalidappidentifiererror)
     InvalidAppIdentifier = 4000002,
+
+    /// An error that indicates the request limit is invalid.
+    ///
+    /// [InvalidLimitError](https://developer.apple.com/documentation/appstoreserverapi/invalidlimiterror)
+    InvalidLimit = 4000004,
 
     /// An error that indicates an invalid request revision.
     /// [Documentation](https://developer.apple.com/documentation/appstoreserverapi/invalidrequestrevisionerror)
@@ -1276,6 +1355,16 @@ pub enum ApiErrorCode {
     /// [BadRequestAboveImageRequiresAnImageError](https://developer.apple.com/documentation/retentionmessaging/badrequestaboveimagerequiresanimageerror)
     BadRequestAboveImageRequiresAnImage = 4000224,
 
+    /// An error that indicates the group identifier is invalid.
+    ///
+    /// [InvalidGroupIdError](https://developer.apple.com/documentation/appstoreserverapi/invalidgroupiderror)
+    InvalidGroupId = 4000225,
+
+    /// An error that indicates the transaction is one that an organization or group assigns to the customer, which the endpoint doesn't support.
+    ///
+    /// [InvalidAssignedTransactionNotSupportedError](https://developer.apple.com/documentation/appstoreserverapi/invalidassignedtransactionnotsupportederror)
+    InvalidAssignedTransactionNotSupported = 4000227,
+
     /// An error that indicates the subscription doesn't qualify for a renewal-date extension due to its subscription state.
     /// [Documentation](https://developer.apple.com/documentation/appstoreserverapi/subscriptionextensionineligibleerror)
     SubscriptionExtensionIneligible = 4030004,
@@ -1317,6 +1406,11 @@ pub enum ApiErrorCode {
     ///
     /// [ForbiddenNoPassingTestError](https://developer.apple.com/documentation/retentionmessaging/forbiddennopassingtesterror)
     ForbiddenNoPassingTest = 4030026,
+
+    /// An error that indicates a subscription isn't eligible for a renewal date extension because the customer has access through an organization or group.
+    ///
+    /// [AssignedSubscriptionExtensionIneligibleError](https://developer.apple.com/documentation/appstoreserverapi/assignedsubscriptionextensionineligibleerror)
+    AssignedSubscriptionExtensionIneligible = 4030028,
 
     /// An error that indicates the App Store account wasn’t found.
     /// [Documentation](https://developer.apple.com/documentation/appstoreserverapi/accountnotfounderror)
@@ -1388,6 +1482,11 @@ pub enum ApiErrorCode {
     /// [RealtimeUrlNotFoundError](https://developer.apple.com/documentation/retentionmessaging/realtimeurlnotfounderror)
     RealtimeUrlNotFound = 4040021,
 
+    /// An error that indicates the group wasn't found.
+    ///
+    /// [GroupNotFoundError](https://developer.apple.com/documentation/appstoreserverapi/groupnotfounderror)
+    GroupNotFound = 4040022,
+
     /// An error that indicates the image identifier already exists.
     ///
     /// [ImageAlreadyExistsError](https://developer.apple.com/documentation/retentionmessaging/imagealreadyexistserror)
@@ -1424,6 +1523,7 @@ impl ApiErrorCode {
         match code {
             4000000 => Self::GeneralBadRequest,
             4000002 => Self::InvalidAppIdentifier,
+            4000004 => Self::InvalidLimit,
             4000005 => Self::InvalidRequestRevision,
             4000006 => Self::InvalidTransactionId,
             4000008 => Self::InvalidOriginalTransactionId,
@@ -1479,6 +1579,8 @@ impl ApiErrorCode {
             4000218 => Self::BadRequestTooManyBulletPoints,
             4000219 => Self::BadRequestBulletPointTextTooLong,
             4000224 => Self::BadRequestAboveImageRequiresAnImage,
+            4000225 => Self::InvalidGroupId,
+            4000227 => Self::InvalidAssignedTransactionNotSupported,
             4030004 => Self::SubscriptionExtensionIneligible,
             4030005 => Self::SubscriptionMaxExtension,
             4030007 => Self::FamilySharedSubscriptionExtensionIneligible,
@@ -1488,6 +1590,7 @@ impl ApiErrorCode {
             4030018 => Self::ImageNotApproved,
             4030019 => Self::ImageInUse,
             4030026 => Self::ForbiddenNoPassingTest,
+            4030028 => Self::AssignedSubscriptionExtensionIneligible,
             4040001 => Self::AccountNotFound,
             4040002 => Self::AccountNotFoundRetryable,
             4040003 => Self::AppNotFound,
@@ -1504,6 +1607,7 @@ impl ApiErrorCode {
             4040019 => Self::AppTransactionDoesNotExist,
             4040020 => Self::DefaultMessageNotFound,
             4040021 => Self::RealtimeUrlNotFound,
+            4040022 => Self::GroupNotFound,
             4090000 => Self::ImageAlreadyExists,
             4090001 => Self::MessageAlreadyExists,
             4290000 => Self::RateLimitExceeded,
