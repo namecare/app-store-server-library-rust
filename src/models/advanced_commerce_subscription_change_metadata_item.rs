@@ -1,56 +1,67 @@
 use serde::{Deserialize, Serialize};
 
-use crate::models::advanced_commerce_effective::AdvancedCommerceEffective;
+use crate::models::advanced_commerce_change_metadata_bundle_item::AdvancedCommerceChangeMetadataBundleItem;
+use crate::models::advanced_commerce_partner::AdvancedCommercePartner;
 
-/// The metadata to change for an item, specifically its SKU, description, and display name.
+/// The metadata to change for an item of a subscription (version 2).
 ///
-/// [AdvancedCommerceSubscriptionChangeMetadataItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionchangemetadataitem)
-#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, Hash)]
+/// [SubscriptionChangeMetadataItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionchangemetadataitem)
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AdvancedCommerceSubscriptionChangeMetadataItem {
     /// The new SKU of the item.
     ///
     /// [SKU](https://developer.apple.com/documentation/advancedcommerceapi/sku)
-    #[serde(skip_serializing_if = "Option::is_none", rename = "SKU")]
+    #[serde(rename = "SKU", skip_serializing_if = "Option::is_none")]
     pub sku: Option<String>,
 
-    /// The original SKU of the item.
+    /// [ChangeMetadataBundleItem](https://developer.apple.com/documentation/advancedcommerceapi/changemetadatabundleitem)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bundle_items: Option<Vec<AdvancedCommerceChangeMetadataBundleItem>>,
+
+    /// The item's current SKU.
     ///
-    /// [currentSKU](https://developer.apple.com/documentation/advancedcommerceapi/sku)
+    /// [SKU](https://developer.apple.com/documentation/advancedcommerceapi/sku)
     #[serde(rename = "currentSKU")]
     pub current_sku: String,
 
-    /// The new description for the item.
-    ///
-    /// [Description](https://developer.apple.com/documentation/advancedcommerceapi/description)
+    /// [description](https://developer.apple.com/documentation/advancedcommerceapi/description)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
 
-    /// The new display name for the item.
-    ///
-    /// [Display Name](https://developer.apple.com/documentation/advancedcommerceapi/displayname)
+    /// [displayName](https://developer.apple.com/documentation/advancedcommerceapi/displayname)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub display_name: Option<String>,
 
-    /// The string that determines when the metadata change goes into effect.
-    ///
-    /// [AdvancedCommerceEffective](https://developer.apple.com/documentation/advancedcommerceapi/effective)
-    pub effective: AdvancedCommerceEffective,
+    /// [Partner](https://developer.apple.com/documentation/advancedcommerceapi/partner)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub partners: Option<Vec<AdvancedCommercePartner>>,
+
+    /// [taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tax_code: Option<String>,
 }
 
 impl AdvancedCommerceSubscriptionChangeMetadataItem {
-    pub fn new(current_sku: String, effective: AdvancedCommerceEffective) -> Self {
+    pub fn new(current_sku: String) -> Self {
         Self {
             sku: None,
+            bundle_items: None,
             current_sku,
             description: None,
             display_name: None,
-            effective,
+            partners: None,
+            tax_code: None,
         }
     }
 
     pub fn with_sku(mut self, sku: String) -> Self {
         self.sku = Some(sku);
+        self
+    }
+
+    pub fn with_bundle_items(mut self, bundle_items: Vec<AdvancedCommerceChangeMetadataBundleItem>) -> Self {
+        self.bundle_items = Some(bundle_items);
         self
     }
 
@@ -61,6 +72,16 @@ impl AdvancedCommerceSubscriptionChangeMetadataItem {
 
     pub fn with_display_name(mut self, display_name: String) -> Self {
         self.display_name = Some(display_name);
+        self
+    }
+
+    pub fn with_partners(mut self, partners: Vec<AdvancedCommercePartner>) -> Self {
+        self.partners = Some(partners);
+        self
+    }
+
+    pub fn with_tax_code(mut self, tax_code: String) -> Self {
+        self.tax_code = Some(tax_code);
         self
     }
 }

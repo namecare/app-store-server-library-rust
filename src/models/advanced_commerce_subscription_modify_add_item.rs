@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::models::advanced_commerce_offer::AdvancedCommerceOffer;
+use crate::models::advanced_commerce_offer_v1::AdvancedCommerceOfferV1;
 
 /// The data your app provides to add items when it makes changes to an auto-renewable subscription.
 ///
@@ -31,9 +31,9 @@ pub struct AdvancedCommerceSubscriptionModifyAddItem {
 
     /// An offer for the item.
     ///
-    /// [AdvancedCommerceOffer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
+    /// [AdvancedCommerceOfferV1](https://developer.apple.com/documentation/advancedcommerceapi/offer)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offer: Option<AdvancedCommerceOffer>,
+    pub offer: Option<AdvancedCommerceOfferV1>,
 
     /// The prorated price for the item.
     ///
@@ -54,7 +54,7 @@ impl AdvancedCommerceSubscriptionModifyAddItem {
         }
     }
 
-    pub fn with_offer(mut self, offer: AdvancedCommerceOffer) -> Self {
+    pub fn with_offer(mut self, offer: AdvancedCommerceOfferV1) -> Self {
         self.offer = Some(offer);
         self
     }

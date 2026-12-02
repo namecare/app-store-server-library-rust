@@ -129,6 +129,17 @@ async fn main() {
             println!("{:?}", err);
         }
     }
+
+    // Change Subscription Price, Change Subscription Metadata, Migrate a Subscription and
+    // Request Transaction Refund call version 2 of their endpoints and return the signed
+    // transactions in an `AdvancedCommerceTransactionsResponse`. The version 1 endpoints are
+    // available as `change_subscription_price_v1`, `change_subscription_metadata_v1`,
+    // `migrate_subscription_v1` and `request_transaction_refund_v1`.
+    let price_change_request = AdvancedCommerceSubscriptionPriceChangeRequest { /* .. */ };
+    let response = client.change_subscription_price(transaction_id, &price_change_request).await.unwrap();
+    for transaction in response.transactions {
+        println!("{}", transaction.signed_transaction_info);
+    }
 }
 ```
 
@@ -231,7 +242,7 @@ let signature: String = creator.create_signature(
 - Receive request object from the client. 
 - Or create request from the server side.
 
-Supported request objects (any type implementing `AdvancedCommerceInAppRequest`): `AdvancedCommerceOneTimeChargeCreateRequest`, `AdvancedCommerceSubscriptionCreateRequest`, `AdvancedCommerceSubscriptionModifyInAppRequest` or `AdvancedCommerceSubscriptionReactivateInAppRequest`.
+Supported request objects (any type implementing `AdvancedCommerceInAppRequest`): `AdvancedCommerceOneTimeChargeCreateRequest`, `AdvancedCommerceSubscriptionCreateRequest`, `AdvancedCommerceSubscriptionModifyInAppRequest` or `AdvancedCommerceSubscriptionReactivateInAppRequest` (version 2 of the Advanced Commerce API, required for multiseat purchases), and their version 1 counterparts with the `V1` suffix.
 
 ```rust
 // NOTE: .unwrap() used for example purposes only
