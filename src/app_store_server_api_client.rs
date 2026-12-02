@@ -841,7 +841,12 @@ impl<T: Transport> AppStoreServerApiClient<T> {
 
     /// Configure a default message for a specific product in a specific locale.
     ///
-    /// [Documentation](https://developer.apple.com/documentation/retentionmessaging/set-default-configuration)
+    /// The App Store always sends a request to your real-time URL. If your server doesn't
+    /// return a message, the system falls back to the message configured in App Store Connect,
+    /// then to this default message. Default messages fall back to the next most relevant
+    /// configured locale.
+    ///
+    /// [Documentation](https://developer.apple.com/documentation/retentionmessaging/configure-default-message)
     ///
     /// # Arguments
     ///
@@ -865,7 +870,7 @@ impl<T: Transport> AppStoreServerApiClient<T> {
 
     /// Delete the default message configuration for a specific product in a specific locale.
     ///
-    /// [Documentation](https://developer.apple.com/documentation/retentionmessaging/delete-default-configuration)
+    /// [Documentation](https://developer.apple.com/documentation/retentionmessaging/delete-default-message)
     ///
     /// # Arguments
     ///
@@ -887,7 +892,7 @@ impl<T: Transport> AppStoreServerApiClient<T> {
 
     /// Get the default message configuration for a specific product in a specific locale.
     ///
-    /// [Documentation](https://developer.apple.com/documentation/retentionmessaging/get-default-configuration)
+    /// [Documentation](https://developer.apple.com/documentation/retentionmessaging/get-default-message)
     ///
     /// # Arguments
     ///
@@ -1486,6 +1491,11 @@ pub enum ApiErrorCode {
     /// [BundleTransactionIdNotSupportedError](https://developer.apple.com/documentation/appstoreserverapi/bundletransactionidnotsupportederror)
     BundleTransactionIdNotSupported = 4000241,
 
+    /// An error that indicates a text field in the request contains a disallowed character, such as an emoji.
+    ///
+    /// [BadRequestInvalidTextFieldError](https://developer.apple.com/documentation/retentionmessaging/badrequestinvalidtextfielderror)
+    BadRequestInvalidTextField = 4000250,
+
     /// An error that indicates the subscription has no seats available to claim.
     ///
     /// [NoAvailableSeatsError](https://developer.apple.com/documentation/appstoreserverapi/noavailableseatserror)
@@ -1728,6 +1738,7 @@ impl ApiErrorCode {
             4000225 => Self::InvalidGroupId,
             4000227 => Self::InvalidAssignedTransactionNotSupported,
             4000241 => Self::BundleTransactionIdNotSupported,
+            4000250 => Self::BadRequestInvalidTextField,
             4000251 => Self::NoAvailableSeats,
             4000273 => Self::TransactionNotDevManagedGroup,
             4030004 => Self::SubscriptionExtensionIneligible,
