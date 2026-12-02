@@ -166,6 +166,7 @@ pub mod transaction_history_request;
 pub mod transaction_info_response;
 pub mod transaction_multi_seat_info;
 pub mod transaction_reason;
+pub mod unclaim_info;
 pub mod update_app_account_token_request;
 pub mod upload_message_image;
 pub mod upload_message_request_body;

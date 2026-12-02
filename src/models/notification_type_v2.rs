@@ -66,6 +66,12 @@ pub enum NotificationTypeV2 {
     /// [RESCIND_CONSENT](https://developer.apple.com/documentation/appstoreservernotifications/notificationtype)
     #[serde(rename = "RESCIND_CONSENT")]
     RescindConsent,
+    /// A notification type that indicates the App Store unclaimed one or more seats of a group
+    /// subscription that uses developer-hosted invitations. The payload includes `unclaim_info`.
+    ///
+    /// [UNCLAIM_SEATS](https://developer.apple.com/documentation/appstoreservernotifications/notificationtype)
+    #[serde(rename = "UNCLAIM_SEATS")]
+    UnclaimSeats,
 
     /// A value the App Store sent that this version of the
     /// library does not support, preserved as received.
@@ -100,6 +106,7 @@ impl NotificationTypeV2 {
             NotificationTypeV2::Migration => "MIGRATION",
             NotificationTypeV2::PriceChange => "PRICE_CHANGE",
             NotificationTypeV2::RescindConsent => "RESCIND_CONSENT",
+            NotificationTypeV2::UnclaimSeats => "UNCLAIM_SEATS",
             NotificationTypeV2::NotSupported(value) => value.as_str(),
         }
     }
@@ -135,6 +142,7 @@ mod tests {
             NotificationTypeV2::Migration,
             NotificationTypeV2::PriceChange,
             NotificationTypeV2::RescindConsent,
+            NotificationTypeV2::UnclaimSeats,
             NotificationTypeV2::NotSupported("FUTURE_NOTIFICATION".to_string()),
         ];
         for notification_type in all {

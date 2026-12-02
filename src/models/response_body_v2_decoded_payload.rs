@@ -9,6 +9,7 @@ use crate::models::notification_data::Data;
 use crate::models::notification_type_v2::NotificationTypeV2;
 use crate::models::subtype::Subtype;
 use crate::models::summary::Summary;
+use crate::models::unclaim_info::UnclaimInfo;
 
 /// A decoded payload containing the version 2 notification data.
 ///
@@ -35,7 +36,7 @@ pub struct ResponseBodyV2DecodedPayload {
     pub notification_uuid: Option<String>,
 
     /// The object that contains the app metadata and signed renewal and transaction information.
-    /// The data, summary, and externalPurchaseToken fields are mutually exclusive. The payload contains only one of these fields.
+    /// The data, appData, summary, externalPurchaseToken, and unclaimInfo fields are mutually exclusive. The payload contains only one of these fields.
     ///
     /// [data](https://developer.apple.com/documentation/appstoreservernotifications/data)
     pub data: Option<Data>,
@@ -53,24 +54,32 @@ pub struct ResponseBodyV2DecodedPayload {
     pub signed_date: Option<DateTime<Utc>>,
 
     /// The summary data that appears when the App Store server completes your request to extend a subscription renewal date for eligible subscribers.
-    /// The data, summary, and externalPurchaseToken fields are mutually exclusive. The payload contains only one of these fields.
+    /// The data, appData, summary, externalPurchaseToken, and unclaimInfo fields are mutually exclusive. The payload contains only one of these fields.
     ///
     /// [summary](https://developer.apple.com/documentation/appstoreservernotifications/summary)
     pub summary: Option<Summary>,
 
     /// This field appears when the notificationType is EXTERNAL_PURCHASE_TOKEN.
-    /// The data, summary, and externalPurchaseToken fields are mutually exclusive. The payload contains only one of these fields.
+    /// The data, appData, summary, externalPurchaseToken, and unclaimInfo fields are mutually exclusive. The payload contains only one of these fields.
     ///
     /// [externalPurchaseToken](https://developer.apple.com/documentation/appstoreservernotifications/externalpurchasetoken)
     #[serde(rename = "externalPurchaseToken")]
     pub external_purchase_token: Option<ExternalPurchaseToken>,
 
     /// App data that appears in version 2 notifications.
-    /// The data, summary, externalPurchaseToken, and appData fields are mutually exclusive.
+    /// The data, appData, summary, externalPurchaseToken, and unclaimInfo fields are mutually exclusive. The payload contains only one of these fields.
     ///
     /// [appData](https://developer.apple.com/documentation/appstoreservernotifications/appdata)
     #[serde(rename = "appData")]
     pub app_data: Option<AppData>,
+
+    /// The object that identifies the seats that the App Store unclaimed in a group subscription that uses developer-hosted invitations.
+    /// This field appears when the notificationType is UNCLAIM_SEATS.
+    /// The data, appData, summary, externalPurchaseToken, and unclaimInfo fields are mutually exclusive. The payload contains only one of these fields.
+    ///
+    /// [unclaimInfo](https://developer.apple.com/documentation/appstoreservernotifications/unclaiminfo)
+    #[serde(rename = "unclaimInfo")]
+    pub unclaim_info: Option<UnclaimInfo>,
 }
 
 impl DecodedSignedData for ResponseBodyV2DecodedPayload {

@@ -32,9 +32,11 @@ use app_store_server_library::models::status::Status;
 use app_store_server_library::models::store_type::StoreType;
 use app_store_server_library::models::subtype::Subtype;
 use app_store_server_library::models::transaction_reason::TransactionReason;
+use app_store_server_library::models::unclaim_info::UnclaimInfo;
 use app_store_server_library::signed_data_verifier::{SignedDataVerifier, SignedDataVerifierError};
 use common::StringExt;
 use serde_json::{Map, Value};
+use uuid::Uuid;
 
 mod common;
 
@@ -1997,6 +1999,56 @@ fn test_rescind_consent_notification_decoding() {
             err
         ),
     }
+}
+
+#[test]
+fn test_unclaim_seats_notification_decoding() {
+    let signed_notification =
+        create_signed_data_from_json("tests/resources/models/signedUnclaimSeatsNotification.json");
+
+    let notification = get_default_signed_data_verifier()
+        .verify_and_decode_notification(&signed_notification)
+        .expect("Failed to verify and decode unclaim seats notification");
+
+    assert_eq!(
+        Some(NotificationTypeV2::UnclaimSeats),
+        notification.notification_type
+    );
+    assert!(notification.subtype.is_none());
+    assert_eq!(
+        Some("3e7d9a4c-0b6f-4c9b-9a4e-6d2f1c8b5a70"),
+        notification
+            .notification_uuid
+            .as_deref()
+    );
+    assert_eq!(Some("2.0"), notification.version.as_deref());
+    assert_eq!(
+        1698148900,
+        notification
+            .signed_date
+            .unwrap()
+            .timestamp()
+    );
+    assert!(notification.data.is_none());
+    assert!(notification.summary.is_none());
+    assert!(notification
+        .external_purchase_token
+        .is_none());
+    assert!(notification.app_data.is_none());
+
+    assert_eq!(
+        Some(UnclaimInfo {
+            app_apple_id: Some(41234),
+            bundle_id: Some("com.example".to_string()),
+            environment: Some(Environment::LocalTesting),
+            original_transaction_id: Some("12345".to_string()),
+            unclaim_seat_ids: Some(vec![
+                Uuid::parse_str("8a1f3c2e-5b7d-4e9a-b6c4-2d8f0e1a3b5c").unwrap(),
+                Uuid::parse_str("c4e6a8b0-2d4f-4a6c-8e0b-1a3c5e7f9b2d").unwrap(),
+            ]),
+        }),
+        notification.unclaim_info
+    );
 }
 
 #[test]
