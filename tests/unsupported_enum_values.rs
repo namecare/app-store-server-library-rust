@@ -1,8 +1,10 @@
 //! Decoding must survive enumeration values Apple adds.
 
+use app_store_server_library::models::additional_transaction_reason::AdditionalTransactionReason;
 use app_store_server_library::models::auto_renew_status::AutoRenewStatus;
 use app_store_server_library::models::group_type::GroupType;
 use app_store_server_library::models::in_app_ownership_type::InAppOwnershipType;
+use app_store_server_library::models::invitation_management::InvitationManagement;
 use app_store_server_library::models::jws_renewal_info_decoded_payload::JWSRenewalInfoDecodedPayload;
 use app_store_server_library::models::jws_transaction_decoded_payload::JWSTransactionDecodedPayload;
 use app_store_server_library::models::notification_type_v2::NotificationTypeV2;
@@ -213,4 +215,56 @@ fn multiseat_enum_values_decode_and_round_trip() {
     assert_eq!(role, Role::Admin);
     let role: Role = serde_json::from_str("\"NONE\"").expect("must decode");
     assert_eq!(role, Role::None);
+}
+
+// ---------------------------------------------------------------------------
+// App Store Server API 1.23 values
+// ---------------------------------------------------------------------------
+
+#[test]
+fn multiseat_seat_management_enum_values_decode_and_round_trip() {
+    let management: InvitationManagement = serde_json::from_str("\"APPLE\"").expect("must decode");
+    assert_eq!(management, InvitationManagement::Apple);
+    let management: InvitationManagement = serde_json::from_str("\"DEVELOPER\"").expect("must decode");
+    assert_eq!(management, InvitationManagement::Developer);
+    assert_eq!(management.raw_value(), "DEVELOPER");
+    let management: InvitationManagement = serde_json::from_str("\"PARTNER\"").expect("must decode leniently");
+    assert_eq!(
+        management,
+        InvitationManagement::NotSupported("PARTNER".to_string())
+    );
+    assert_eq!(
+        serde_json::to_string(&management).expect("must serialize"),
+        "\"PARTNER\""
+    );
+
+    let reason: AdditionalTransactionReason = serde_json::from_str("\"SEAT_ADDITION\"").expect("must decode");
+    assert_eq!(reason, AdditionalTransactionReason::SeatAddition);
+    assert_eq!(
+        serde_json::to_string(&reason).expect("must serialize"),
+        "\"SEAT_ADDITION\""
+    );
+    let reason: AdditionalTransactionReason = serde_json::from_str("\"UPGRADE\"").expect("must decode leniently");
+    assert_eq!(
+        reason,
+        AdditionalTransactionReason::NotSupported("UPGRADE".to_string())
+    );
+    assert_eq!(reason.raw_value(), "UPGRADE");
+}
+
+#[test]
+fn unknown_invitation_management_does_not_discard_the_rest_of_the_transaction() {
+    let transaction: JWSTransactionDecodedPayload = serde_json::from_str(
+        r#"{"transactionId":"1","quantity":3,"multiSeatInfo":{"invitationManagement":"PARTNER","revokedSeatQuantity":1},"additionalTransactionReason":"SEAT_ADDITION"}"#,
+    )
+    .expect("must decode");
+    let info = transaction
+        .multi_seat_info
+        .expect("Expect multi_seat_info");
+    assert_eq!(
+        info.invitation_management,
+        Some(InvitationManagement::NotSupported("PARTNER".to_string()))
+    );
+    assert_eq!(info.revoked_seat_quantity, Some(1));
+    assert_eq!(transaction.quantity, Some(3));
 }

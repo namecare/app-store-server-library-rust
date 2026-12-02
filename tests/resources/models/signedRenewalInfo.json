@@ -56,5 +56,18 @@
     "commitmentRenewalDate": 1698149500000,
     "commitmentRenewalPrice": 9990
   },
-  "renewalBillingPlanType": "MONTHLY"
+  "renewalBillingPlanType": "MONTHLY",
+  "multiSeatInfo": {
+    "renewalPriceTiers": [
+      {
+        "price": 9990,
+        "quantity": 3
+      },
+      {
+        "price": 7990,
+        "quantity": 1
+      }
+    ]
+  },
+  "renewalQuantity": 4
 }

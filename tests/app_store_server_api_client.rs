@@ -10,7 +10,9 @@ use app_store_server_library::app_store_server_api_client::{
 };
 use app_store_server_library::models::account_tenure::AccountTenure;
 use app_store_server_library::models::app_store_environment::Environment;
+use app_store_server_library::models::associate_seat_request::AssociateSeatRequest;
 use app_store_server_library::models::bullet_point::BulletPoint;
+use app_store_server_library::models::claim_seat_request::ClaimSeatRequest;
 use app_store_server_library::models::consumption_request::ConsumptionRequest;
 use app_store_server_library::models::consumption_request_v1::ConsumptionRequestV1;
 use app_store_server_library::models::consumption_status::ConsumptionStatus;
@@ -2320,6 +2322,235 @@ async fn test_extend_subscription_renewal_date_assigned_ineligible() {
         Some("Assigned subscriptions can't get a renewal date extension."),
         err.message()
     );
+}
+
+#[tokio::test]
+async fn test_seat_info() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/getSeatInfoResponse.json",
+        StatusCode::OK,
+        Some(Box::new(|req, body| {
+            assert_eq!(&Method::GET, req.method());
+            assert_eq!(
+                "https://local-testing-base-url/groups/v1/transactions/1234/seats",
+                req.uri().to_string()
+            );
+            assert!(body.is_empty(), "GET request should have empty body");
+        })),
+    );
+
+    let response = client
+        .get_seat_info("1234")
+        .await
+        .unwrap();
+    assert_eq!(Some(2), response.available_seat_count);
+    assert_eq!(Some(5), response.total_seat_count);
+    assert_eq!(
+        Some(vec![
+            Uuid::parse_str("a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890").unwrap(),
+            Uuid::parse_str("b2c3d4e5-f6a7-8901-b2c3-d4e5f6a78901").unwrap(),
+        ]),
+        response.assigned_seat_claim_ids
+    );
+}
+
+#[tokio::test]
+async fn test_claim_seat() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/claimSeatResponse.json",
+        StatusCode::OK,
+        Some(Box::new(|req, body| {
+            assert_eq!(&Method::POST, req.method());
+            assert_eq!(
+                "https://local-testing-base-url/groups/v1/transactions/1234/seats",
+                req.uri().to_string()
+            );
+
+            let decoded_json: HashMap<&str, Value> = serde_json::from_slice(body).unwrap();
+            assert_eq!(
+                "fdf964a4-233b-486c-aac1-97d8d52688ac",
+                decoded_json["requestIdentifier"]
+                    .as_str()
+                    .unwrap()
+            );
+            assert_eq!(
+                "700000000000000000",
+                decoded_json["appTransactionId"]
+                    .as_str()
+                    .unwrap()
+            );
+        })),
+    );
+
+    let request =
+        ClaimSeatRequest::new("fdf964a4-233b-486c-aac1-97d8d52688ac").with_app_transaction_id("700000000000000000");
+    let response = client
+        .claim_seat("1234", &request)
+        .await
+        .unwrap();
+    assert_eq!(
+        Some(Uuid::parse_str("a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890").unwrap()),
+        response.seat_claim_id
+    );
+}
+
+#[tokio::test]
+async fn test_claim_seat_without_app_transaction_id() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/claimSeatResponse.json",
+        StatusCode::OK,
+        Some(Box::new(|_req, body| {
+            let decoded_json: HashMap<&str, Value> = serde_json::from_slice(body).unwrap();
+            assert_eq!(1, decoded_json.len());
+            assert!(!decoded_json.contains_key("appTransactionId"));
+        })),
+    );
+
+    assert!(client
+        .claim_seat(
+            "1234",
+            &ClaimSeatRequest::new("fdf964a4-233b-486c-aac1-97d8d52688ac")
+        )
+        .await
+        .is_ok());
+}
+
+#[tokio::test]
+async fn test_unclaim_seat() {
+    let client = app_store_server_api_client(
+        "".to_string(),
+        StatusCode::OK,
+        Some(Box::new(|req, body| {
+            assert_eq!(&Method::DELETE, req.method());
+            assert_eq!(
+                "https://local-testing-base-url/groups/v1/transactions/1234/seats/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890",
+                req.uri().to_string()
+            );
+            assert!(body.is_empty(), "DELETE request should have empty body");
+        })),
+    );
+
+    let result = client
+        .unclaim_seat(
+            "1234",
+            Uuid::parse_str("a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890").unwrap(),
+        )
+        .await;
+    assert!(result.is_ok());
+}
+
+#[tokio::test]
+async fn test_associate_seat() {
+    let client = app_store_server_api_client(
+        "".to_string(),
+        StatusCode::OK,
+        Some(Box::new(|req, body| {
+            assert_eq!(&Method::POST, req.method());
+            assert_eq!(
+                "https://local-testing-base-url/groups/v1/transactions/1234/seats/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890/associate",
+                req.uri().to_string()
+            );
+
+            let decoded_json: HashMap<&str, Value> = serde_json::from_slice(body).unwrap();
+            assert_eq!(
+                "700000000000000000",
+                decoded_json["appTransactionId"]
+                    .as_str()
+                    .unwrap()
+            );
+        })),
+    );
+
+    let result = client
+        .associate_seat(
+            "1234",
+            Uuid::parse_str("a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890").unwrap(),
+            &AssociateSeatRequest::new("700000000000000000"),
+        )
+        .await;
+    assert!(result.is_ok());
+}
+
+#[tokio::test]
+async fn test_seat_management_errors() {
+    let cases = [
+        (
+            "tests/resources/models/bundleTransactionIdNotSupportedError.json",
+            StatusCode::BAD_REQUEST,
+            ApiErrorCode::BundleTransactionIdNotSupported,
+            4000241,
+            "Invalid request. Bundle transaction ids aren't supported by this endpoint.",
+        ),
+        (
+            "tests/resources/models/noAvailableSeatsError.json",
+            StatusCode::BAD_REQUEST,
+            ApiErrorCode::NoAvailableSeats,
+            4000251,
+            "Invalid request. No available seats to claim on this subscription.",
+        ),
+        (
+            "tests/resources/models/transactionNotDevManagedGroupError.json",
+            StatusCode::BAD_REQUEST,
+            ApiErrorCode::TransactionNotDevManagedGroup,
+            4000273,
+            "Invalid request. The transaction doesn't represent a developer-managed group subscription.",
+        ),
+        (
+            "tests/resources/models/subscriptionNotActiveError.json",
+            StatusCode::FORBIDDEN,
+            ApiErrorCode::SubscriptionNotActive,
+            4030039,
+            "The subscription must be active for the requested operation.",
+        ),
+        (
+            "tests/resources/models/appTransactionIdNotFoundError.json",
+            StatusCode::NOT_FOUND,
+            ApiErrorCode::AppTransactionIdNotFound,
+            4040023,
+            "App transaction id not found.",
+        ),
+        (
+            "tests/resources/models/seatClaimIdNotFoundError.json",
+            StatusCode::NOT_FOUND,
+            ApiErrorCode::SeatClaimIdNotFound,
+            4040025,
+            "Seat claim id not found.",
+        ),
+    ];
+
+    for (path, status, code, raw, message) in cases {
+        let client = app_store_server_api_client_with_body_from_file(path, status, None);
+        let err = client
+            .claim_seat(
+                "1234",
+                &ClaimSeatRequest::new("fdf964a4-233b-486c-aac1-97d8d52688ac"),
+            )
+            .await
+            .unwrap_err();
+        assert_eq!(status.as_u16(), err.status());
+        assert_eq!(code, err.api_error());
+        assert_eq!(Some(raw), err.raw_code());
+        assert_eq!(Some(message), err.message());
+    }
+}
+
+#[tokio::test]
+async fn test_unclaim_seat_seat_claim_id_not_found() {
+    let client = app_store_server_api_client_with_body_from_file(
+        "tests/resources/models/seatClaimIdNotFoundError.json",
+        StatusCode::NOT_FOUND,
+        None,
+    );
+
+    let err = client
+        .unclaim_seat(
+            "1234",
+            Uuid::parse_str("a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890").unwrap(),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(404, err.status());
+    assert_eq!(ApiErrorCode::SeatClaimIdNotFound, err.api_error());
 }
 
 fn app_store_server_api_client_with_body_from_file(

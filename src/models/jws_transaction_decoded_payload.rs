@@ -3,6 +3,7 @@ use serde_with::formats::Flexible;
 use serde_with::TimestampMilliSeconds;
 use uuid::Uuid;
 
+use crate::models::additional_transaction_reason::AdditionalTransactionReason;
 use crate::models::advanced_commerce_transaction_info::AdvancedCommerceTransactionInfo;
 use crate::models::app_store_environment::Environment;
 use crate::models::billing_plan_type::BillingPlanType;
@@ -14,6 +15,7 @@ use crate::models::product_type::ProductType;
 use crate::models::revocation_reason::RevocationReason;
 use crate::models::revocation_type::RevocationType;
 use crate::models::transaction_commitment_info::TransactionCommitmentInfo;
+use crate::models::transaction_multi_seat_info::TransactionMultiSeatInfo;
 use crate::models::transaction_reason::TransactionReason;
 
 /// A decoded payload containing transaction information.
@@ -199,6 +201,17 @@ pub struct JWSTransactionDecodedPayload {
     ///
     /// [commitmentInfo](https://developer.apple.com/documentation/appstoreserverapi/transactioncommitmentinfo)
     pub commitment_info: Option<TransactionCommitmentInfo>,
+
+    /// Information about the seats in the transaction, for a subscription that a customer buys as a multiseat purchase.
+    ///
+    /// [TransactionMultiSeatInfo](https://developer.apple.com/documentation/appstoreserverapi/transactionmultiseatinfo)
+    pub multi_seat_info: Option<TransactionMultiSeatInfo>,
+
+    /// The reason that more than one transaction represents the subscription period. This field is present only
+    /// when the group purchaser of a multiseat purchase added seats during the period.
+    ///
+    /// [additionalTransactionReason](https://developer.apple.com/documentation/appstoreserverapi/additionaltransactionreason)
+    pub additional_transaction_reason: Option<AdditionalTransactionReason>,
 }
 
 impl DecodedSignedData for JWSTransactionDecodedPayload {

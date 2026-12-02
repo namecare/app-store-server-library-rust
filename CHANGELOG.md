@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Supported API versions
 
-- App Store Server API updated to 1.22.
+- App Store Server API updated to 1.23.
 
 ### Added
 
@@ -15,6 +15,10 @@ All notable changes to this project are documented in this file.
 - `StoreType` and the `store_type` field on `AppTransaction`.
 - `InAppOwnershipType::Assigned` and `RevocationType::AssignmentRevoke`.
 - `ApiErrorCode` variants `GroupNotFound` (4040022), `InvalidGroupId` (4000225), `InvalidLimit` (4000004), `InvalidAssignedTransactionNotSupported` (4000227) and `AssignedSubscriptionExtensionIneligible` (4030028).
+- `AppStoreServerApiClient::get_seat_info` ([Get Seat Info](https://developer.apple.com/documentation/appstoreserverapi/get-seat-info)), `AppStoreServerApiClient::claim_seat` ([Claim Seat](https://developer.apple.com/documentation/appstoreserverapi/claim-seat)), `AppStoreServerApiClient::unclaim_seat` ([Unclaim Seat](https://developer.apple.com/documentation/appstoreserverapi/unclaim-seat)) and `AppStoreServerApiClient::associate_seat` ([Associate Seat](https://developer.apple.com/documentation/appstoreserverapi/associate-seat)) for Group Purchases subscriptions with developer-hosted invitations. Sandbox only.
+- Models `GetSeatInfoResponse`, `ClaimSeatRequest`, `ClaimSeatResponse`, `AssociateSeatRequest`, `TransactionMultiSeatInfo`, `RenewalMultiSeatInfo`, `MultiSeatPriceTier`, `InvitationManagement` and `AdditionalTransactionReason`.
+- `multi_seat_info` and `additional_transaction_reason` fields on `JWSTransactionDecodedPayload`; `multi_seat_info` and `renewal_quantity` fields on `JWSRenewalInfoDecodedPayload`.
+- `ApiErrorCode` variants `BundleTransactionIdNotSupported` (4000241), `NoAvailableSeats` (4000251), `TransactionNotDevManagedGroup` (4000273), `SubscriptionNotActive` (4030039), `AppTransactionIdNotFound` (4040023) and `SeatClaimIdNotFound` (4040025).
 
 ### Changed
 

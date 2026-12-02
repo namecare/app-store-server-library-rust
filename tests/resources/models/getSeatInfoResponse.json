@@ -1,0 +1,8 @@
+{
+  "availableSeatCount": 2,
+  "totalSeatCount": 5,
+  "assignedSeatClaimIds": [
+    "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890",
+    "b2c3d4e5-f6a7-8901-b2c3-d4e5f6a78901"
+  ]
+}
