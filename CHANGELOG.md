@@ -2,13 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
-## [Unreleased]
+## [7.0.0]
 
 ### Supported API versions
 
 - App Store Server API updated to 1.25.
 - App Store Server Notifications updated to 2.23.
 - Advanced Commerce API updated to 1.3.
+- Retention Messaging API updated to 1.6.
 
 ### Added
 
@@ -22,6 +23,7 @@ All notable changes to this project are documented in this file.
 - `multi_seat_info` and `additional_transaction_reason` fields on `JWSTransactionDecodedPayload`; `multi_seat_info` and `renewal_quantity` fields on `JWSRenewalInfoDecodedPayload`.
 - `ApiErrorCode` variants `BundleTransactionIdNotSupported` (4000241), `NoAvailableSeats` (4000251), `TransactionNotDevManagedGroup` (4000273), `SubscriptionNotActive` (4030039), `AppTransactionIdNotFound` (4040023) and `SeatClaimIdNotFound` (4040025).
 - `OfferType::RetentionOffer` (5).
+- `ImageSize::UniversalAsset` and `ApiErrorCode::BadRequestInvalidTextField` (4000250) for the Retention Messaging API.
 - Models `AdvancedCommerceBundleItem`, `AdvancedCommerceSeatPriceTier` and `AdvancedCommercePartner`.
 - `bundle_item`, `partners` and `seat_price_tiers` fields on `AdvancedCommerceTransactionItem`; `bundle_item`, `partners` and `seat_renewal_price_tiers` fields on `AdvancedCommerceRenewalItem`.
 - `revoked_seat_quantity` field on `AdvancedCommerceRefund`.
@@ -40,6 +42,8 @@ All notable changes to this project are documented in this file.
 - **Breaking:** `AdvancedCommerceApiClient::change_subscription_price`, `change_subscription_metadata`, `migrate_subscription` and `request_transaction_refund` now call the `/advancedCommerce/v2/…` endpoints with the version 2 request types and return `AdvancedCommerceTransactionsResponse`. The version 1 endpoints are available as `change_subscription_price_v1`, `change_subscription_metadata_v1`, `migrate_subscription_v1` and `request_transaction_refund_v1`.
 - **Breaking:** `AdvancedCommerceTransactionItem::offer` and `AdvancedCommerceRenewalItem::offer` are now `AdvancedCommerceOfferInfo`, whose fields are all optional, so decoding no longer fails for offers without a `reason`, such as offers from version 2 requests.
 - `JWSTransactionDecodedPayload::quantity` docs now note that it also reports the number of seats for a multiseat subscription purchase.
+- Updated `x509-validator` to 0.4.0.
+- Updated dependencies: `rsa` (0.10.0), `sha2`, `serde_with`, `uuid`, `http` and `regex`.
 
 ## [6.0.2]
 

@@ -17,7 +17,7 @@ Specify `app-store-server-library` in your project's `Cargo.toml` file, under th
 
 ```toml
 [dependencies]
-app-store-server-library = { version = "6.0.2", features = ["aws_lc", "receipt-utility", "api-client-reqwest"] }
+app-store-server-library = { version = "7.0.0", features = ["aws_lc", "receipt-utility", "api-client-reqwest"] }
 ```
 
 ### Feature Flags
@@ -52,8 +52,8 @@ Check [crates.io](https://crates.io/crates/app-store-server-library) for the lat
 |-----|---------|
 | App Store Server API | 1.25 |
 | App Store Server Notifications | 2.23 |
-| Retention Messaging API | 1.5 |
-| Advanced Commerce API | 1.2 |
+| Retention Messaging API | 1.6 |
+| Advanced Commerce API | 1.3 |
 
 ## Obtaining an In-App Purchase key from App Store Connect
 
